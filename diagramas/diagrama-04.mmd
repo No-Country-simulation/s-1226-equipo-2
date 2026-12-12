@@ -1,0 +1,20 @@
+sequenceDiagram
+    autonumber
+    participant A as Admin (PWA desktop)
+    participant API as Backend
+    participant T as Técnico (PWA)
+    participant C as Cliente en sitio
+
+    A->>API: Crear OT (cliente, sede, equipo, tipo, prioridad)
+    A->>API: Asignar técnico + ventana
+    API-->>T: OT asignada
+    T->>API: Iniciar viaje (asignada → en_camino)
+    T->>API: Iniciar trabajo (en_camino → en_ejecucion)
+    T->>T: Checklist + fotos + notas (autosave local)
+    T->>API: Completar (→ pendiente_conformidad)
+    T->>C: Mostrar resumen y pedir firma
+    C-->>T: Firma + aclaración
+    T->>API: Registrar conformidad (dato, sin cambiar estado)
+    API-->>A: OT pendiente de conformidad
+    A->>API: Finalizar OT (admin → finalizada)
+    API-->>A: Estado e historial actualizados

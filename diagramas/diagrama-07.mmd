@@ -1,0 +1,41 @@
+flowchart TB
+    subgraph pres["Presentación (App Router)"]
+        UI["Route groups<br/>/ (auth) (tecnico) (admin)"]
+        CC["Client Components<br/>formularios y firma"]
+        SC["Server Components<br/>lectura y layout"]
+    end
+    subgraph estado["Estado y datos de cliente"]
+        Q["TanStack Query / SWR"]
+        IDB[(IndexedDB)]
+        OB[Outbox]
+        SW[Service Worker]
+    end
+    subgraph api["Capa API (/api/v1)"]
+        RH[Route Handlers]
+        AD{"Adaptador"}
+        MK[Mock · seed.json]
+        SB[Supabase]
+    end
+    subgraph back["Backend"]
+        AUTH[Supabase Auth]
+        PG[(Postgres + RLS)]
+        RPC["RPC transicionar_ot"]
+        ST[(Storage evidencias)]
+    end
+
+    UI --> CC
+    UI --> SC
+    CC --> Q
+    SC --> RH
+    Q --> IDB
+    Q --> OB
+    Q --> RH
+    OB --> RH
+    SW --> IDB
+    RH --> AD
+    AD --> MK
+    AD --> SB
+    SB --> AUTH
+    SB --> PG
+    SB --> RPC
+    SB --> ST

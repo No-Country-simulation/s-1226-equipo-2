@@ -1,0 +1,899 @@
+openapi: 3.1.0
+info:
+  title: FieldFlow API
+  version: 0.2.0
+  license:
+    name: Propietario — uso interno de la demo
+    url: https://fieldflow.local/licencia
+  description: |
+    Contrato entre la PWA Next.js (técnico y admin) y la capa `/api/v1`.
+
+    **Estado:** contrato 0.2.0 (2026-12-12), cierre de las ambigüedades §7 y
+    §8.2 de `FieldFlow-Referencia.md`. Los Route Handlers implementan este
+    contrato con un adaptador `mock` (`contract/seed.json`) y otro `supabase`
+    (`contract/schema.sql` + RPC `transicionar_ot`).
+
+    **Convenciones**
+    - snake_case en todos los campos.
+    - Fechas en ISO-8601 UTC (`Z`). La PWA las muestra en hora local.
+    - Toda transición es un comando con `estado_esperado`; si no coincide → `409`.
+    - El evento debe corresponder al rol: los eventos de campo son del técnico
+      dueño; los de gestión son del admin.
+    - `Idempotency-Key` obligatorio en comandos (transiciones, evidencias, conformidad).
+      La implementación Supabase la persiste en `public.idempotencia`.
+    - El backend pone los timestamps; el cliente nunca los envía.
+    - La conformidad es **dato**, no estado: se registra con
+      `POST /ejecuciones/{id}/conformidad`; el admin finaliza con el evento
+      `finalizar` o `cierre_sin_firma`.
+    - Sesión por **cookie httpOnly** (`fieldflow_session`), gestionada por
+      `@supabase/ssr`; el cliente nunca recibe tokens.
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: PWA en desarrollo (adaptador mock o Supabase)
+  - url: https://<dominio-vercel>/api/v1
+    description: Demo desplegada en Vercel
+
+tags:
+  - name: auth
+    description: Autenticación y sesión por cookie
+  - name: ots
+    description: Órdenes de trabajo y sus transiciones
+  - name: equipos
+    description: Historial de intervenciones por equipo
+  - name: ejecuciones
+    description: Ejecución, evidencia y conformidad
+  - name: sync
+    description: Sincronización (fuera del MVP)
+
+security:
+  - cookieAuth: []
+
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login de admin o técnico
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Sesión creada; `Set-Cookie` con sesión httpOnly
+          headers:
+            Set-Cookie:
+              description: Cookie de sesión httpOnly gestionada por `@supabase/ssr`
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Cierra la sesión y limpia la cookie
+      responses:
+        '204':
+          description: Sesión cerrada
+          headers:
+            Set-Cookie:
+              description: Cookie de sesión expirada
+              schema: { type: string }
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+
+  /auth/me:
+    get:
+      operationId: obtenerSesion
+      tags: [auth]
+      summary: Perfil y rol de la sesión actual
+      responses:
+        '200':
+          description: Sesión válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Perfil'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+
+  /me/ots:
+    get:
+      operationId: listarMisOts
+      tags: [ots]
+      summary: OTs asignadas al técnico autenticado
+      parameters:
+        - name: desde
+          in: query
+          schema: { type: string, format: date }
+        - name: hasta
+          in: query
+          schema: { type: string, format: date }
+        - name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/OtEstado'
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Listado paginado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaOTResumen'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+
+  /ots:
+    post:
+      operationId: crearOt
+      tags: [ots]
+      summary: Crea una OT y opcionalmente la asigna a un técnico (admin)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtCrearRequest'
+      responses:
+        '201':
+          description: OT creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OTDetalle'
+        '400':
+          description: Datos inválidos o ventana incoherente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '409':
+          description: Solapamiento de agenda del técnico
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: agenda_conflicto
+                mensaje: 'el técnico ya tiene una OT en esa ventana'
+
+  /ots/{ot_id}:
+    get:
+      operationId: obtenerOt
+      tags: [ots]
+      summary: Detalle completo de la OT
+      parameters:
+        - $ref: '#/components/parameters/OtId'
+      responses:
+        '200':
+          description: Detalle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OTDetalle'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+  /ots/{ot_id}/transiciones:
+    post:
+      operationId: transicionarOt
+      tags: [ots]
+      summary: Ejecuta una transición de estado (comando transaccional)
+      description: |
+        Aplica en una sola transacción el cambio de estado, el historial
+        append-only, la idempotencia y los efectos secundarios del evento:
+        asignación/reasignación, reprogramación, creación de ejecución con
+        snapshot de checklist, cierre de ejecución y actualización del equipo.
+      parameters:
+        - $ref: '#/components/parameters/OtId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransicionRequest'
+      responses:
+        '200':
+          description: Transición aplicada; devuelve la OT actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OTDetalle'
+        '400':
+          description: Transición no permitida o falta motivo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: transicion_invalida
+                mensaje: 'el evento completar_trabajo no corresponde a la transición asignada -> en_ejecucion'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          description: El estado_esperado no coincide con el estado actual
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: estado_conflicto
+                mensaje: 'estado_esperado=en_camino no coincide con estado actual=asignada'
+                estado_actual: asignada
+
+  /equipos/{equipo_id}/historial:
+    get:
+      operationId: historialEquipo
+      tags: [equipos]
+      summary: Historial de intervenciones del equipo (solo lectura)
+      parameters:
+        - name: equipo_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+      responses:
+        '200':
+          description: Historial paginado, más reciente primero
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaHistorialEquipo'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+  /ejecuciones/{ejecucion_id}:
+    get:
+      operationId: obtenerEjecucion
+      tags: [ejecuciones]
+      summary: Ejecución con checklist, notas y evidencias
+      parameters:
+        - $ref: '#/components/parameters/EjecucionId'
+      responses:
+        '200':
+          description: Ejecución
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ejecucion'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+    patch:
+      operationId: actualizarEjecucion
+      tags: [ejecuciones]
+      summary: Autosave de checklist, notas, mediciones y observaciones
+      description: |
+        Solo se permite mientras la ejecución está abierta (`cerrada_en` null).
+        Al completar el trabajo la ejecución se cierra y el autosave devuelve
+        `409` para no alterar evidencia ya declarada.
+      parameters:
+        - $ref: '#/components/parameters/EjecucionId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EjecucionPatch'
+      responses:
+        '200':
+          description: Ejecución actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ejecucion'
+        '409':
+          description: Conflicto de versión (la ejecución ya fue cerrada)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /ejecuciones/{ejecucion_id}/evidencias:
+    post:
+      operationId: subirEvidencia
+      tags: [ejecuciones]
+      summary: Sube una foto de evidencia (multipart)
+      parameters:
+        - $ref: '#/components/parameters/EjecucionId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo:
+                  type: string
+                  format: binary
+                  description: JPEG comprimido (máx. 1280 px/lado)
+                capturada_en:
+                  type: string
+                  format: date-time
+                sha256:
+                  type: string
+                  description: Hash del archivo local para deduplicar
+      responses:
+        '201':
+          description: Evidencia registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidencia'
+        '409':
+          description: Idempotency-Key ya usada con otro contenido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Archivo demasiado grande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /ejecuciones/{ejecucion_id}/conformidad:
+    post:
+      operationId: registrarConformidad
+      tags: [ejecuciones]
+      summary: Registra la conformidad del cliente (dato, no cambia el estado)
+      description: |
+        Persiste la firma (o la ausencia de firma) y el resultado. No ejecuta
+        una transición de estado: la OT debe estar en `pendiente_conformidad`.
+        El admin decide después con `finalizar`, `cierre_sin_firma`,
+        `rechazo_conformidad`, `reprogramar` o `cancelar`.
+      parameters:
+        - $ref: '#/components/parameters/EjecucionId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConformidadRequest'
+      responses:
+        '201':
+          description: Conformidad registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conformidad'
+        '400':
+          description: Datos inválidos (p. ej. sin_firma sin motivo)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Ya existe conformidad o la OT no está en pendiente_conformidad
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+
+  /sync/cambios:
+    get:
+      operationId: listarCambiosSync
+      tags: [sync]
+      summary: 'Stretch: delta de cambios para cache local (no usado en el MVP)'
+      parameters:
+        - name: since
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Cambios desde la fecha indicada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ots:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OTResumen'
+                  generado_en:
+                    type: string
+                    format: date-time
+        '400':
+          description: Parámetro since inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '501':
+          description: No implementado en el MVP
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: fieldflow_session
+      description: |
+        Sesión de Supabase gestionada por `@supabase/ssr` en cookies httpOnly.
+        El cliente nunca manipula tokens; el middleware refresca la sesión.
+
+  parameters:
+    OtId:
+      name: ot_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    EjecucionId:
+      name: ejecucion_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 8, maxLength: 128 }
+
+  responses:
+    NoAutorizado:
+      description: Sesión ausente o inválida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Prohibido:
+      description: El usuario no tiene permiso sobre el recurso
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NoEncontrado:
+      description: Recurso inexistente
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    Rol:
+      type: string
+      enum: [admin, tecnico]
+
+    OtEstado:
+      type: string
+      description: Códigos canónicos de estado de la OT
+      enum:
+        - pendiente
+        - asignada
+        - reprogramada
+        - en_camino
+        - en_ejecucion
+        - pendiente_conformidad
+        - finalizada
+        - cancelada
+
+    Prioridad:
+      type: string
+      enum: [baja, media, alta, critica]
+
+    ConformidadResultado:
+      type: string
+      enum: [conforme, conforme_con_observaciones, no_conforme, sin_firma]
+
+    SyncEstado:
+      type: string
+      description: Estado de sincronización local (lo calcula la PWA, no el backend)
+      enum: [guardado_local, enviando, sincronizado, error]
+
+    Perfil:
+      type: object
+      required: [id, nombre, rol]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        rol: { $ref: '#/components/schemas/Rol' }
+        telefono: { type: [string, 'null'] }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+
+    LoginResponse:
+      type: object
+      description: Perfil de la sesión; los tokens viven en la cookie httpOnly, no en el body
+      required: [perfil]
+      properties:
+        perfil:
+          $ref: '#/components/schemas/Perfil'
+        expires_at:
+          type: [string, 'null']
+          format: date-time
+          description: Expiración de la sesión (informativa)
+
+    ClienteRef:
+      type: object
+      required: [id, nombre]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        contacto: { type: [string, 'null'] }
+        telefono: { type: [string, 'null'] }
+
+    SedeRef:
+      type: object
+      required: [id, nombre, direccion, ciudad]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        direccion: { type: string }
+        referencia: { type: [string, 'null'] }
+        ciudad: { type: string }
+        zona_horaria: { type: string, default: America/Bogota }
+
+    EquipoRef:
+      type: object
+      required: [id, nombre]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        marca: { type: [string, 'null'] }
+        modelo: { type: [string, 'null'] }
+        numero_serie: { type: [string, 'null'] }
+        criticidad: { $ref: '#/components/schemas/Prioridad' }
+
+    TipoServicioRef:
+      type: object
+      required: [id, codigo, nombre]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string }
+        nombre: { type: string }
+        duracion_estimada_min: { type: integer }
+        requiere_foto: { type: boolean }
+        requiere_firma: { type: boolean }
+
+    Asignacion:
+      type: object
+      required: [id, tecnico, es_dueno, ventana_inicio, ventana_fin]
+      properties:
+        id: { type: string, format: uuid }
+        tecnico:
+          $ref: '#/components/schemas/Perfil'
+        es_dueno: { type: boolean }
+        ventana_inicio: { type: string, format: date-time }
+        ventana_fin: { type: string, format: date-time }
+
+    OtCrearRequest:
+      type: object
+      description: Alta de OT desde la experiencia admin; la asignación es opcional.
+      required: [cliente_id, sede_id, equipo_id, tipo_servicio_id, prioridad, ventana_inicio, ventana_fin]
+      properties:
+        cliente_id: { type: string, format: uuid }
+        sede_id: { type: string, format: uuid }
+        equipo_id: { type: string, format: uuid }
+        tipo_servicio_id: { type: string, format: uuid }
+        prioridad: { $ref: '#/components/schemas/Prioridad' }
+        descripcion: { type: [string, 'null'] }
+        duracion_min: { type: integer, minimum: 15, default: 60 }
+        ventana_inicio: { type: string, format: date-time }
+        ventana_fin: { type: string, format: date-time }
+        tecnico_id:
+          type: string
+          format: uuid
+          description: Si viene, crea la asignación y valida solapamiento
+
+    OTResumen:
+      type: object
+      required: [id, codigo, estado, prioridad, ventana_inicio, ventana_fin, cliente, sede, equipo, tipo_servicio]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string }
+        estado: { $ref: '#/components/schemas/OtEstado' }
+        prioridad: { $ref: '#/components/schemas/Prioridad' }
+        ventana_inicio: { type: string, format: date-time }
+        ventana_fin: { type: string, format: date-time }
+        cliente: { $ref: '#/components/schemas/ClienteRef' }
+        sede: { $ref: '#/components/schemas/SedeRef' }
+        equipo: { $ref: '#/components/schemas/EquipoRef' }
+        tipo_servicio: { $ref: '#/components/schemas/TipoServicioRef' }
+        sincronizado: { type: boolean, description: Solo informativo en la PWA }
+        sync_estado: { $ref: '#/components/schemas/SyncEstado' }
+
+    OTDetalle:
+      allOf:
+        - $ref: '#/components/schemas/OTResumen'
+        - type: object
+          required: [descripcion, asignaciones, ultima_ejecucion, historial]
+          properties:
+            descripcion: { type: [string, 'null'] }
+            duracion_min: { type: integer }
+            asignaciones:
+              type: array
+              items: { $ref: '#/components/schemas/Asignacion' }
+            plantilla_checklist:
+              type: array
+              items: { $ref: '#/components/schemas/ChecklistItem' }
+            ultima_ejecucion:
+              oneOf:
+                - $ref: '#/components/schemas/Ejecucion'
+                - type: 'null'
+            historial:
+              type: array
+              items: { $ref: '#/components/schemas/HistorialEstado' }
+            estado_actualizado_en: { type: string, format: date-time }
+
+    HistorialEstado:
+      type: object
+      required: [estado_nuevo, evento, ocurrido_en]
+      properties:
+        estado_anterior: { $ref: '#/components/schemas/OtEstado' }
+        estado_nuevo: { $ref: '#/components/schemas/OtEstado' }
+        evento: { type: string }
+        motivo: { type: [string, 'null'] }
+        actor: { $ref: '#/components/schemas/Perfil' }
+        ocurrido_en: { type: string, format: date-time }
+
+    HistorialEquipoItem:
+      type: object
+      required: [ot_id, codigo, estado, fecha, resumen]
+      properties:
+        ot_id: { type: string, format: uuid }
+        codigo: { type: string }
+        estado: { $ref: '#/components/schemas/OtEstado' }
+        fecha: { type: string, format: date-time }
+        resumen: { type: string }
+        tecnico: { $ref: '#/components/schemas/Perfil' }
+
+    PaginaOTResumen:
+      type: object
+      required: [items, page, page_size, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/OTResumen' }
+        page: { type: integer }
+        page_size: { type: integer }
+        total: { type: integer }
+
+    PaginaHistorialEquipo:
+      type: object
+      required: [items, page, page_size, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/HistorialEquipoItem' }
+        page: { type: integer }
+        page_size: { type: integer }
+        total: { type: integer }
+
+    ChecklistItem:
+      type: object
+      required: [id, etiqueta, tipo]
+      properties:
+        id: { type: string }
+        etiqueta: { type: string }
+        tipo:
+          type: string
+          enum: [booleano, texto, numero]
+
+    ChecklistRespuesta:
+      allOf:
+        - $ref: '#/components/schemas/ChecklistItem'
+        - type: object
+          properties:
+            resultado: { type: [string, 'null'] }
+            valor: { type: [number, 'null'] }
+            observacion: { type: [string, 'null'] }
+            completado: { type: boolean }
+
+    Medicion:
+      type: object
+      required: [nombre, valor]
+      properties:
+        nombre: { type: string }
+        valor: { type: string }
+        unidad: { type: [string, 'null'] }
+
+    Ejecucion:
+      type: object
+      required: [id, ot_id, numero_ejecucion, checklist, mediciones, iniciada_en]
+      properties:
+        id: { type: string, format: uuid }
+        ot_id: { type: string, format: uuid }
+        numero_ejecucion: { type: integer }
+        iniciada_en: { type: string, format: date-time }
+        cerrada_en: { type: [string, 'null'], format: date-time }
+        notas: { type: [string, 'null'] }
+        observaciones: { type: [string, 'null'] }
+        checklist:
+          type: array
+          items: { $ref: '#/components/schemas/ChecklistRespuesta' }
+        mediciones:
+          type: array
+          items: { $ref: '#/components/schemas/Medicion' }
+        evidencias:
+          type: array
+          items: { $ref: '#/components/schemas/Evidencia' }
+        conformidad:
+          oneOf:
+            - $ref: '#/components/schemas/Conformidad'
+            - type: 'null'
+
+    EjecucionPatch:
+      type: object
+      properties:
+        notas: { type: [string, 'null'] }
+        observaciones: { type: [string, 'null'] }
+        checklist:
+          type: array
+          items: { $ref: '#/components/schemas/ChecklistRespuesta' }
+        mediciones:
+          type: array
+          items: { $ref: '#/components/schemas/Medicion' }
+
+    Evidencia:
+      type: object
+      required: [id, ejecucion_id, storage_path, mime_type, subida_en]
+      properties:
+        id: { type: string, format: uuid }
+        ejecucion_id: { type: string, format: uuid }
+        storage_path: { type: string }
+        url_firmada: { type: string, description: URL temporal de lectura }
+        mime_type: { type: string }
+        ancho: { type: [integer, 'null'] }
+        alto: { type: [integer, 'null'] }
+        bytes: { type: [integer, 'null'] }
+        capturada_en: { type: [string, 'null'], format: date-time }
+        subida_en: { type: string, format: date-time }
+
+    ConformidadRequest:
+      type: object
+      required: [resultado]
+      properties:
+        firmante_nombre: { type: string }
+        firmante_cargo: { type: string }
+        resultado: { $ref: '#/components/schemas/ConformidadResultado' }
+        comentario:
+          type: string
+          description: Obligatorio si el resultado es sin_firma o no_conforme
+        firma_base64:
+          type: string
+          description: |
+            PNG en base64. Obligatorio si el resultado es `conforme` o
+            `conforme_con_observaciones`. El backend lo sube a Storage y guarda
+            solo `firma_storage_path`; nunca persiste base64 en la BD.
+
+    Conformidad:
+      type: object
+      required: [id, ejecucion_id, resultado, registrada_en]
+      properties:
+        id: { type: string, format: uuid }
+        ejecucion_id: { type: string, format: uuid }
+        firmante_nombre: { type: [string, 'null'] }
+        firmante_cargo: { type: [string, 'null'] }
+        resultado: { $ref: '#/components/schemas/ConformidadResultado' }
+        comentario: { type: [string, 'null'] }
+        firma_url: { type: [string, 'null'] }
+        registrada_en: { type: string, format: date-time }
+
+    TransicionPayload:
+      type: object
+      description: |
+        Datos que acompañan al comando. El RPC valida qué campos exige cada
+        evento y aplica los efectos secundarios en la misma transacción.
+      properties:
+        tecnico_id:
+          type: string
+          format: uuid
+          description: Requerido en `asignar` y `confirmar_agenda`; opcional en `mover_agenda`.
+        ventana_inicio:
+          type: string
+          format: date-time
+          description: Requerida en `asignar`, `reprogramar` y opcional en `confirmar_agenda`/`mover_agenda`.
+        ventana_fin:
+          type: string
+          format: date-time
+          description: Requerida en `asignar`, `reprogramar` y opcional en `confirmar_agenda`/`mover_agenda`.
+        ejecucion_id:
+          type: string
+          format: uuid
+          description: Opcional; por defecto se usa la última ejecución de la OT.
+      additionalProperties: true
+
+    TransicionRequest:
+      type: object
+      required: [evento, estado_esperado]
+      properties:
+        evento:
+          type: string
+          description: |
+            Evento canónico. Efectos y rol:
+            - `iniciar_viaje` (técnico dueño): asignada → en_camino.
+            - `iniciar_trabajo` (técnico dueño): crea ejecución + snapshot de checklist.
+            - `completar_trabajo` (técnico dueño): valida checklist + nota y cierra la ejecución.
+            - `rechazo_conformidad` (admin): exige conformidad `no_conforme` + motivo; crea nueva ejecución.
+            - `finalizar` (admin): valida conformidad; cierra la OT y actualiza el equipo.
+            - `cierre_sin_firma` (admin): como `finalizar`, pero exige conformidad `sin_firma` + motivo.
+            - `asignar` (admin): crea la asignación dueña y valida solapamiento.
+            - `confirmar_agenda` (admin): reprogramada → asignada con nueva asignación.
+            - `mover_agenda` (admin): cambia ventana/técnico sin cambiar de estado.
+            - `quitar_ultimo_tecnico` (admin): asignada → pendiente.
+            - `reprogramar` (admin): exige nueva ventana + motivo; conserva evidencia.
+            - `cancelar` (admin): exige motivo; cierra asignación y ejecución abiertas.
+          enum:
+            - iniciar_viaje
+            - iniciar_trabajo
+            - completar_trabajo
+            - rechazo_conformidad
+            - finalizar
+            - cierre_sin_firma
+            - asignar
+            - confirmar_agenda
+            - mover_agenda
+            - quitar_ultimo_tecnico
+            - reprogramar
+            - cancelar
+        estado_esperado:
+          $ref: '#/components/schemas/OtEstado'
+        motivo:
+          type: string
+          description: |
+            Texto libre en el MVP. Obligatorio en `reprogramar`, `cancelar`,
+            `rechazo_conformidad`, `cierre_sin_firma` y `quitar_ultimo_tecnico`;
+            también en `finalizar` cuando la conformidad es `sin_firma` o
+            `no_conforme`.
+        payload:
+          $ref: '#/components/schemas/TransicionPayload'
+
+    Error:
+      type: object
+      required: [codigo, mensaje]
+      properties:
+        codigo:
+          type: string
+          examples:
+            - estado_conflicto
+            - transicion_invalida
+            - no_autorizado
+            - no_encontrado
+            - evidencia_incompleta
+            - agenda_conflicto
+            - idempotencia_conflicto
+        mensaje: { type: string }
+        estado_actual:
+          $ref: '#/components/schemas/OtEstado'

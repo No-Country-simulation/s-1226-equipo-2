@@ -1,0 +1,22 @@
+stateDiagram-v2
+    direction TB
+
+    [*] --> Pendiente : Se crea OT
+    Pendiente --> Asignada : se asigna técnico y agenda
+    Asignada --> Reprogramada : imprevisto
+    Reprogramada --> Asignada : nueva agenda confirmada
+    Asignada --> En_camino : técnico inicia viaje
+    En_camino --> Reprogramada : imprevisto
+    En_camino --> En_ejecucion : técnico llega, inicia trabajo
+    En_ejecucion --> Reprogramada : corte/pausa/reprogramación
+    En_ejecucion --> Pendiente_de_conformidad : completa trabajo y evidencia
+    Pendiente_de_conformidad --> Finalizado : cliente registra conformidad
+    Finalizado --> [*]
+
+    Pendiente : Pendiente
+    Asignada : Asignada
+    Reprogramada : Reprogramada
+    En_camino : En camino
+    En_ejecucion : En ejecución
+    Pendiente_de_conformidad : Pendiente de conformidad
+    Finalizado : Finalizado

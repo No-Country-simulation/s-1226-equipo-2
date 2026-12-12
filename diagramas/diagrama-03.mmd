@@ -1,0 +1,35 @@
+stateDiagram-v2
+    direction TB
+
+    [*] --> Pendiente : crear OT
+    Pendiente --> Asignada : asignar técnico(s) + agenda
+    Pendiente --> Cancelada : cancelar
+    Asignada --> Pendiente : quitar último técnico
+    Asignada --> Asignada : reasignar / mover agenda
+    Asignada --> EnCamino : técnico inicia viaje
+    Asignada --> Reprogramada : imprevisto (nueva fecha)
+    Asignada --> Cancelada : cancelar
+    EnCamino --> EnEjecucion : llegada + inicio de trabajo
+    EnCamino --> Reprogramada : no se pudo acceder
+    EnCamino --> Cancelada : cancelar
+    EnEjecucion --> Reprogramada : pausa/corte (evidencia se conserva)
+    EnEjecucion --> PendienteConformidad : trabajo completo + evidencia mínima
+    EnEjecucion --> Cancelada : cancelar
+    PendienteConformidad --> Finalizada : finalizar (admin)
+    PendienteConformidad --> EnEjecucion : rechazo / retrabajo (admin)
+    PendienteConformidad --> Finalizada : cierre sin firma (admin, motivo)
+    PendienteConformidad --> Cancelada : cancelar (admin, motivo)
+    Reprogramada --> Asignada : nueva agenda confirmada
+    Reprogramada --> Cancelada : desiste
+
+    Finalizada --> [*]
+    Cancelada --> [*]
+
+    state "Pendiente" as Pendiente
+    state "Asignada" as Asignada
+    state "Reprogramada" as Reprogramada
+    state "En camino" as EnCamino
+    state "En ejecución" as EnEjecucion
+    state "Pendiente de conformidad" as PendienteConformidad
+    state "Finalizada" as Finalizada
+    state "Cancelada" as Cancelada

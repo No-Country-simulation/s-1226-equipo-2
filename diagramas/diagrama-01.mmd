@@ -1,0 +1,16 @@
+erDiagram
+    CLIENTE ||--o{ SEDE : tiene
+    SEDE ||--o{ EQUIPO : alberga
+    CLIENTE ||--o{ ORDEN_TRABAJO : solicita
+    SEDE ||--o{ ORDEN_TRABAJO : ubica
+    EQUIPO ||--o{ ORDEN_TRABAJO : involucra
+    TIPO_SERVICIO ||--o{ ORDEN_TRABAJO : clasifica
+    ORDEN_TRABAJO ||--o{ ASIGNACION_OT : asigna
+    USUARIO_TECNICO ||--o{ ASIGNACION_OT : recibe
+    ORDEN_TRABAJO ||--o{ HISTORIAL_ESTADO_OT : registra
+    ORDEN_TRABAJO ||--o{ EJECUCION_INTERVENCION : tiene
+    EJECUCION_INTERVENCION ||--o{ CHECKLIST_RESPUESTA : incluye
+    EJECUCION_INTERVENCION ||--o{ EVIDENCIA_FOTO : adjunta
+    EJECUCION_INTERVENCION ||--o| CONFORMIDAD_CLIENTE : cierra
+    EQUIPO ||--o{ RECURRENCIA_MANTENIMIENTO : programa
+    TIPO_SERVICIO ||--o{ RECURRENCIA_MANTENIMIENTO : aplica

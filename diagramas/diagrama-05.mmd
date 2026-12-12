@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    participant T as Técnico
+    participant App as PWA (Next.js)
+    participant SW as Service Worker
+    participant DB as IndexedDB
+    participant Q as Outbox
+    participant API as /api/v1
+
+    T->>App: Abre OT sin señal
+    App->>SW: Request de app shell + datos
+    SW-->>App: Cache de assets + lectura local
+    App->>DB: Lee OTs y borradores cacheados
+    App-->>T: Muestra OT con datos
+    T->>App: Completa checklist / agrega foto
+    App->>DB: Autosave local
+    App-->>T: Guardado en el dispositivo
+    App->>Q: Encola comando + Idempotency-Key
+    alt Sin conexión
+        Q->>Q: Espera / reintento con backoff
+    else Con conexión
+        Q->>API: Enviar transición / evidencia
+        alt 200 OK
+            API-->>Q: Confirmación
+            Q->>DB: Marca sincronizado
+            App-->>T: Sincronizado
+        else 409 Conflicto
+            API-->>Q: Estado esperado no coincide
+            Q->>App: Requiere reconciliación
+        end
+    end

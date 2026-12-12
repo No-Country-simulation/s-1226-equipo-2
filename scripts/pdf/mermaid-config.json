@@ -1,0 +1,15 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor": "#e6f3f4",
+    "primaryTextColor": "#102a33",
+    "primaryBorderColor": "#0f6b78",
+    "lineColor": "#4a6670",
+    "secondaryColor": "#f4f7f8",
+    "tertiaryColor": "#eef6f7",
+    "fontFamily": "DejaVu Sans, Liberation Sans, sans-serif",
+    "fontSize": "15px"
+  },
+  "flowchart": { "curve": "basis", "htmlLabels": true },
+  "sequence": { "mirrorActors": false, "showSequenceNumbers": true }
+}
