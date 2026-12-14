@@ -1,0 +1,48 @@
+# Tarea: feat-admin-ots (Asignable)
+
+## Asignado a
+- Nombre/handle: ____________________
+- Fecha inicio: ____________________
+- Fecha objetivo: ___________________
+
+## Objetivo
+Implementar la experiencia admin mínima: crear/asignar OTs, revisar evidencia/historial y ejecutar acciones de gestión para cerrar el ciclo de la demo.
+
+## Change OpenSpec
+- `openspec/changes/feat-admin-ots/`
+  - `proposal.md`, `design.md`, `tasks.md`
+  - `specs/admin-ots/spec.md`
+
+## Referencias obligatorias
+- `README.md` (sección OpenSpec)
+- `contract/openapi.yaml`
+- `Decisiones-MVP.md` (D7, D11, D21–D24)
+- `FieldFlow-MVP.md` §4 (alcance admin)
+- `design/wireframes-mvp.md` (pantallas A1–A3)
+
+## Dependencias
+- `feat-auth` (rol admin y guardas).
+- Backend/RPC y contrato para transiciones/acciones de gestión.
+
+## Alcance (resumen)
+- Rutas/layout admin protegidos.
+- Listado mínimo + crear OT + asignar técnico (solapamiento con feedback).
+- Detalle admin: evidencia, conformidad/firma, historial, acciones (`finalizar`, `cierre_sin_firma`+motivo, etc. según contrato), manejo `estado_esperado` y `409`.
+
+## Fuera de alcance
+- CRUD completo de catálogos (usar seed).
+- Dashboards/reportes/recurrencias.
+
+## Entregables esperados
+- Flujo admin crear → asignar → revisar → cerrar/reprogramar/cancelar según reglas.
+- Modales/formularios con motivo obligatorio donde aplique.
+- Confirmaciones en acciones críticas.
+
+## Definición de hecho (DoD)
+- [ ] Admin crea OT y asigna técnico con validación de solapamiento visible.
+- [ ] Admin puede ejecutar acciones de gestión permitidas con motivos correctos.
+- [ ] No se exponen acciones de campo del técnico al admin (según política del MVP).
+- [ ] `openspec validate feat-admin-ots --strict` pasa.
+
+## Notas / bloqueos
+- (Completar durante la tarea)
