@@ -87,6 +87,7 @@ referencia de estilo.
 - 3 usuarios: 1 admin, 2 técnicos (credenciales en `contract/README.md`).
 - 2 clientes, 3 sedes, 4 equipos, 2 tipos de servicio con plantilla.
 - 3 OTs: una asignada para hoy, una en ejecución y una finalizada con historial.
+- OT hace referencia a una orden de trabajo 
 - La OT `OT-<año>-0001` es la que recorre el guion de demo.
 
 ## Reglas que no se negocian
