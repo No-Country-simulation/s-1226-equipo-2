@@ -1,0 +1,19 @@
+# Tasks: feat-admin-ots
+
+## 1. UI base admin
+- [ ] 1.1 Layout/rutas admin protegidas
+- [ ] 1.2 Pantalla listado OTs (mínimo) + navegación a detalle
+
+## 2. Crear y asignar
+- [ ] 2.1 Formulario crear OT (campos del contrato)
+- [ ] 2.2 Flujo asignar técnico con validación de solapamiento y feedback
+
+## 3. Detalle y acciones
+- [ ] 3.1 Vista detalle con evidencia, conformidad/firma, historial
+- [ ] 3.2 Implementar acciones: finalizar, cierre sin firma (motivo), rechazo (si aplica), reprogramar (motivo), cancelar (motivo), movimientos según contrato
+- [ ] 3.3 Manejo de `estado_esperado` y errores (409, validaciones)
+
+## 4. Validación
+- [ ] 4.1 Probar creación → asignación → (simular avance técnico) → cierre admin
+- [ ] 4.2 Probar cancelación desde `pendiente_conformidad` con motivo
+- [ ] 4.3 Ejecutar `openspec validate feat-admin-ots --strict`

@@ -29,19 +29,33 @@ retira Flutter. Siguiente: OpenSpec `mvp-v1` + scaffold `web/` (Etapa 1, lun 14)
 ├── Decisiones-MVP.md         # D1–D26 cerradas + alcance v2
 ├── PENDIENTES-ALCANCE-V2.md  # Qué falta para arrancar (specs, diseño, tareas)
 ├── AGENTS.md                 # Constitución del proyecto (pendiente 13-dic)
-├── openspec/                 # SDD: cambio mvp-v1 (pendiente 13-dic)
-├── design/                   # Wireframes Pen.dev y tokens (pendiente 13-dic)
-├── web/                      # PWA Next.js 16 + TypeScript + Tailwind (a crear lun 14)
+├── openspec/                 # SDD (ver sección “Trabajo en equipo con OpenSpec”)
+├── design/                   # Wireframes y referencia de diseño
+├── web/                      # PWA Next.js 16 + TypeScript + Tailwind (a crear)
 ├── contract/
 │   ├── openapi.yaml          # Contrato OpenAPI 3.1 (fuente de verdad)
 │   ├── schema.sql            # DDL Supabase + RLS + RPC de transición
 │   ├── seed.sql / seed.json  # Dataset de demo estable
 │   └── README.md             # Orden de aplicación y reglas
 ├── docs/adr/                 # 0001 contrato · 0002 auth · 0003 offline · 0004 storage · 0005 PWA
-├── diagramas/                # 7 diagramas (Mermaid + PNG) + diagrama del MVP
+├── diagramas/                # Diagramas (Mermaid + PNG)
 ├── scripts/                  # Pipeline de PDF (pandoc + Mermaid + Chrome)
-└── *.pdf                     # Versiones imprimibles de los dos documentos
+└── *.pdf                     # Versiones imprimibles
 ```
+
+## Trabajo en equipo con OpenSpec
+
+- **`openspec/changes/mvp-v1/` = referencia global (no asignar como tarea suelta).** Contiene la visión integral del MVP, diseño/decisiones de contexto y el conjunto de specs. Úsalo para entender el todo y para coherencia; no es donde cada persona “toma una feature” para implementar de forma aislada.
+- **`openspec/changes/feat-*` = unidades de trabajo asignables.** Cada integrante toma **un solo** change asignado (o los indicados) y trabaja ahí:
+  - `feat-auth` (auth/sesión/roles)
+  - `feat-ots-tecnico` (técnico: Mis OTs, detalle, transiciones de campo)
+  - `feat-ejecucion-conformidad` (ejecución + conformidad)
+  - `feat-offline-sync` (PWA offline/outbox)
+  - `feat-admin-ots` (admin mínimo)
+- **Orden sugerido:** primero `feat-auth`; luego en paralelo `feat-admin-ots` y `feat-ots-tecnico`; después `feat-ejecucion-conformidad`; `feat-offline-sync` al final o integrado por etapas según el equipo.
+- **Fuentes de verdad:** `contract/openapi.yaml`, `Decisiones-MVP.md`, `FieldFlow-MVP.md`, diseño en `design/`. Si hay duda, prevalecen estos sobre notas sueltas.
+- **Convención en PRs/issues:** indicar “Trabaja en `feat-<nombre>` (contexto `mvp-v1`)”. Ajustes globales (contrato/decisiones/diseño) se discuten y se reflejan en `mvp-v1` y luego en los `feat-*` afectados.
+- **Validación:** antes de cerrar un change, ejecutar `openspec validate <nombre-change> --strict` (ej. `openspec validate feat-auth --strict`).
 
 ## PDFs
 
