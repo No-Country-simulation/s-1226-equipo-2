@@ -1,8 +1,14 @@
 # ADR-0002 — Auth con Supabase Auth y dos roles
 
-- **Estado:** aceptada (revisada)
+- **Estado:** aceptada; **no vigente en la entrega demo** (ver ADR-0006)
 - **Fecha:** 2026-12-12
 - **Decisión relacionada:** D5, D13, D16
+
+> Nota (2026-12-19): en la demo con mocks no se usa Supabase Auth. La sesión se
+> simula con una cookie httpOnly firmada por la PWA a partir de los usuarios de
+> `contract/seed.json`; el backend Java podrá emitir su propia sesión al integrar
+> `API_MODE=remote`. Se conservan las guardas por rol y la prohibición de tokens en
+> `localStorage`.
 
 ## Contexto
 

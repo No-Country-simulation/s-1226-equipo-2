@@ -1,17 +1,19 @@
 openapi: 3.1.0
 info:
   title: FieldFlow API
-  version: 0.2.0
+  version: 0.2.1
   license:
     name: Propietario — uso interno de la demo
     url: https://fieldflow.local/licencia
   description: |
     Contrato entre la PWA Next.js (técnico y admin) y la capa `/api/v1`.
 
-    **Estado:** contrato 0.2.0 (2026-12-12), cierre de las ambigüedades §7 y
-    §8.2 de `FieldFlow-Referencia.md`. Los Route Handlers implementan este
-    contrato con un adaptador `mock` (`contract/seed.json`) y otro `supabase`
-    (`contract/schema.sql` + RPC `transicionar_ot`).
+    **Estado:** contrato 0.2.1 (2026-12-19). Cierre de las ambigüedades §7 y
+    §8.2 de `FieldFlow-Referencia.md` y adopción del acuerdo de equipo: el
+    backend es **Java** y la PWA trabaja con un adaptador `mock`
+    (`contract/seed.json`) mientras el API real no está lista. El adaptador
+    `remote` apunta al backend Java usando `API_BASE_URL`. `contract/schema.sql`
+    y `contract/seed.sql` se conservan solo como referencia de reglas de negocio.
 
     **Convenciones**
     - snake_case en todos los campos.
@@ -20,19 +22,26 @@ info:
     - El evento debe corresponder al rol: los eventos de campo son del técnico
       dueño; los de gestión son del admin.
     - `Idempotency-Key` obligatorio en comandos (transiciones, evidencias, conformidad).
-      La implementación Supabase la persiste en `public.idempotencia`.
+      El backend Java la persiste; el adaptador `mock` la simula en memoria.
     - El backend pone los timestamps; el cliente nunca los envía.
     - La conformidad es **dato**, no estado: se registra con
       `POST /ejecuciones/{id}/conformidad`; el admin finaliza con el evento
       `finalizar` o `cierre_sin_firma`.
-    - Sesión por **cookie httpOnly** (`fieldflow_session`), gestionada por
-      `@supabase/ssr`; el cliente nunca recibe tokens.
+    - Sesión por **cookie httpOnly** (`fieldflow_session`) gestionada por la PWA;
+      el cliente nunca recibe tokens.
 
 servers:
   - url: http://localhost:3000/api/v1
-    description: PWA en desarrollo (adaptador mock o Supabase)
-  - url: https://<dominio-vercel>/api/v1
-    description: Demo desplegada en Vercel
+    description: PWA en desarrollo (adaptador mock o proxy hacia Java)
+  - url: https://{host}/api/v1
+    description: Demo desplegada
+    variables:
+      host:
+        default: fieldflow.vercel.app
+        description: Dominio de despliegue de la PWA
+
+# Nota: el backend Java se alcanza con la variable de entorno API_BASE_URL
+# (valor por defecto http://localhost:8080) cuando API_MODE=remote; ver contract/README.md.
 
 tags:
   - name: auth
@@ -139,6 +148,38 @@ paths:
           $ref: '#/components/responses/NoAutorizado'
 
   /ots:
+    get:
+      operationId: listarOts
+      tags: [ots]
+      summary: Listado de OTs para el área admin (todas las OTs visibles)
+      parameters:
+        - name: desde
+          in: query
+          schema: { type: string, format: date }
+        - name: hasta
+          in: query
+          schema: { type: string, format: date }
+        - name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/OtEstado'
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Listado paginado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaOTResumen'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
     post:
       operationId: crearOt
       tags: [ots]
@@ -439,6 +480,34 @@ paths:
         '501':
           description: No implementado en el MVP
 
+  /sync/cambios/{cambio_id}/reintentar:
+    post:
+      operationId: reintentarCambioSync
+      tags: [sync]
+      summary: Reintento manual de una operación pendiente (extensión de la demo)
+      description: |
+        Operación de la demo con mocks: fuerza el reintento de un elemento de la
+        cola de sincronización y devuelve su estado resultante. El backend Java
+        puede exponerla o sustituirla por su mecanismo de reintentos.
+      parameters:
+        - name: cambio_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Estado resultante del cambio
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  estado:
+                    $ref: '#/components/schemas/SyncEstado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
 components:
   securitySchemes:
     cookieAuth:
@@ -446,8 +515,9 @@ components:
       in: cookie
       name: fieldflow_session
       description: |
-        Sesión de Supabase gestionada por `@supabase/ssr` en cookies httpOnly.
-        El cliente nunca manipula tokens; el middleware refresca la sesión.
+        Sesión de la PWA en cookie httpOnly. En modo `mock` la emite el adaptador
+        local con credenciales del seed; en modo `remote` la emite el backend Java.
+        El cliente nunca manipula tokens.
 
   parameters:
     OtId:

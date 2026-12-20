@@ -3,11 +3,11 @@
 ## ADDED Requirements
 
 ### Requirement: Acceso admin a gestión de OTs
-El sistema SHALL permitir a usuarios con rol `admin` acceder a las rutas de administración `(admin)` y gestionar OTs según el contrato, mientras usuarios `tecnico` no acceden a estas rutas.
+El sistema SHALL permitir a usuarios con rol `admin` acceder a las rutas de administración `(admin)` y gestionar OTs según el contrato, mientras usuarios `tecnico` no acceden a estas rutas. El listado se obtiene mediante `GET /ots`.
 
 #### Scenario: Admin lista o gestiona OTs
 - **WHEN** un usuario admin autenticado entra al área de administración
-- **THEN** puede acceder a las pantallas mínimas de gestión definidas en `design.md`
+- **THEN** puede acceder a las pantallas mínimas de gestión definidas en `design.md`, incluido el listado de OTs vía `GET /ots`
 
 ### Requirement: Creación de OT
 El sistema SHALL permitir al admin crear una Orden de Trabajo mediante `POST /ots` (u endpoint definido) con los campos requeridos por el contrato (cliente, sede, equipo, tipo de servicio, prioridad, ventana, duración, etc.).

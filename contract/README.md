@@ -1,8 +1,11 @@
 # Contrato y esquema — FieldFlow
 
-Artefactos de la **Etapa 0** (ver `../Decisiones-MVP.md`). Los adaptadores `mock` y
-`supabase` de la capa `/api/v1` implementan estos archivos; ninguno define reglas
-propias. La PWA nunca habla con Postgres directo.
+Artefactos de la **Etapa 0** (ver `../Decisiones-MVP.md`). La capa `/api/v1` de la
+PWA usa un adaptador `mock` (lee `seed.json`) mientras el backend Java no está
+listo; después cambia a `remote` contra `API_BASE_URL`. Ningún adaptador define
+reglas propias: la fuente de verdad es `openapi.yaml`. `schema.sql`/`seed.sql` se
+conservan como referencia de las reglas de negocio, no se aplican en la entrega
+demo. La PWA nunca habla con Postgres directo.
 
 | Archivo | Propósito |
 |---|---|
@@ -11,7 +14,20 @@ propias. La PWA nunca habla con Postgres directo.
 | `schema.sql` | DDL de Supabase (tablas, RLS, RPC de transición) |
 | `seed.sql` | Mismo dataset para Supabase |
 
-## Orden de aplicación en Supabase
+## Uso del seed desde el front (modo mock)
+
+`seed.json` es consumido por `web/` cuando `API_MODE=mock`: el adaptador lee
+usuarios, OTs, asignaciones, historial, ejecuciones y plantillas de checklist de
+este archivo. Para probar la demo:
+
+- `admin@fieldflow.demo` / `FieldFlow123!` → área `(admin)`.
+- `carlos.tecnico@fieldflow.demo` / `FieldFlow123!` → área `(tecnico)`.
+- `andrea.tecnico@fieldflow.demo` / `FieldFlow123!` → área `(tecnico)`.
+
+Cuando el backend Java esté disponible, se usa `API_MODE=remote` y `API_BASE_URL`;
+no hace falta tocar la UI ni el seed.
+
+## Orden de aplicación en Supabase (referencia histórica, no vigente en la demo)
 
 1. Crear el proyecto.
 2. Ejecutar `schema.sql` en el SQL Editor.
@@ -23,10 +39,10 @@ propias. La PWA nunca habla con Postgres directo.
 
 ## Sesión en la PWA
 
-`POST /auth/login` abre la sesión en **cookies httpOnly** (gestionadas por
-`@supabase/ssr`) y devuelve el perfil con su rol. El cliente no recibe tokens.
-`POST /auth/logout` cierra la sesión y `GET /auth/me` devuelve el perfil actual
-para las guardas de layout.
+`POST /auth/login` abre la sesión en **cookies httpOnly** y devuelve el perfil con
+su rol. En modo `mock` la cookie la firma la PWA; en modo `remote` la emite el
+backend Java. El cliente no recibe tokens. `POST /auth/logout` cierra la sesión y
+`GET /auth/me` devuelve el perfil actual para las guardas de layout.
 
 ## Reglas que el mock debe replicar
 

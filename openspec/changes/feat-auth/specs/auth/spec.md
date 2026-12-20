@@ -18,11 +18,11 @@ El sistema SHALL permitir al usuario iniciar sesión con email y contraseña med
 - **THEN** el sistema rechaza la autenticación con un error claro y no crea sesión
 
 ### Requirement: Sesión persistente por cookies httpOnly
-El sistema SHALL gestionar la sesión mediante cookies httpOnly (vía `@supabase/ssr` y middleware de refresco) y SHALL NOT almacenar tokens de acceso en `localStorage`.
+El sistema SHALL gestionar la sesión mediante cookies httpOnly (firmadas por la PWA en modo `mock` o por el backend Java en modo `remote`) y SHALL NOT almacenar tokens de acceso en `localStorage`.
 
-#### Scenario: Refresco de sesión en navegación
-- **WHEN** una sesión está próxima a expirar y el usuario navega la aplicación
-- **THEN** el middleware intenta refrescar la sesión sin exigir re-login inmediato si el refresh es válido
+#### Scenario: Sesión no válida en navegación
+- **WHEN** el usuario navega una ruta protegida con una cookie ausente, expirada o inválida
+- **THEN** el sistema redirige a la pantalla de login correspondiente sin exponer tokens al cliente
 
 #### Scenario: Sin token en almacenamiento web inseguro
 - **WHEN** la aplicación almacena estado de autenticación en el cliente

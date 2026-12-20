@@ -6,7 +6,7 @@
 - Fecha objetivo: ___________________
 
 ## Objetivo
-Habilitar operación offline práctica (app shell cache, cache de lectura, borradores locales, outbox con `Idempotency-Key`) y sincronización controlada con manejo de conflictos `409`.
+**Entrega demo (ADR-0006):** implementar la UI de sincronización (panel T6, estados, reintento simulado, advertencia de salida y manejo visual de `409`). El offline real (app shell, cache, borradores y outbox con `Idempotency-Key`) queda diferido y se conserva aquí como referencia.
 
 ## Change OpenSpec
 - `openspec/changes/feat-offline-sync/`
@@ -22,25 +22,27 @@ Habilitar operación offline práctica (app shell cache, cache de lectura, borra
 ## Dependencias
 - Flujos base de técnico (`feat-ots-tecnico`, `feat-ejecucion-conformidad`) definidos o con puntos de integración claros.
 
-## Alcance (resumen)
-- Service Worker (app shell/assets).
-- IndexedDB: cache lectura, borradores, outbox, blobs.
-- Outbox con estados, reintentos/backoff, `Idempotency-Key`.
-- UI de sync + advertencia al salir con pendientes críticos.
-- Manejo de `409` al sincronizar (refrescar + reconciliar).
+## Alcance de la demo (resumen)
+- Indicadores de sync por ítem/lote con estados `guardado_local | pendiente | sincronizando | sincronizado | error`.
+- Panel T6 con pendientes, errores y reintento manual simulado.
+- Banner de `409` con refresco y conservación de datos locales no enviados.
+- Advertencia al salir con pendientes críticos.
+
+## Alcance diferido (referencia)
+- Service Worker (app shell/assets), IndexedDB (cache, borradores, blobs) y outbox con `Idempotency-Key`.
 
 ## Fuera de alcance
 - Sync delta complejo, resolución avanzada de conflictos.
 - Garantías completas en iOS (documentar limitaciones; demo prioriza Android Chrome).
 
 ## Entregables esperados
-- SW configurado y cache mínima funcional.
-- Outbox operativo integrado en flujos clave.
-- Pantalla/panel de sincronización usable.
+- Pantalla/panel de sincronización usable con datos simulados.
+- Reintento manual y estados visibles.
+- UX de `409` y advertencia de salida.
 
-## Definición de hecho (DoD)
-- [ ] En modo avión se puede ver info cacheada y capturar borradores según estrategia definida.
-- [ ] Al volver red, el outbox sincroniza sin duplicar efectos (idempotencia).
+## Definición de hecho (DoD, demo)
+- [ ] Los estados de sync y el panel T6 muestran pendientes/errores simulados.
+- [ ] El reintento manual cambia el estado en la UI.
 - [ ] `409` se maneja con UX clara (refrescar) y sin pérdida de datos locales no enviados.
 - [ ] `openspec validate feat-offline-sync --strict` pasa.
 

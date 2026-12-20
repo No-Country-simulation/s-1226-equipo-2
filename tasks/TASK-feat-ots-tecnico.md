@@ -21,7 +21,7 @@ Implementar la experiencia técnico para listar “Mis OTs”, ver detalle + his
 
 ## Dependencias
 - `feat-auth` implementado o al menos flujo de sesión disponible.
-- API disponible (mock o supabase) según `API_MODE`.
+- API disponible (mock leyendo `contract/seed.json` o backend Java) según `API_MODE`.
 
 ## Alcance (resumen)
 - “Mis OTs”: filtros `desde/hasta/estado`, prioridad/estado/ventana, estados UI.

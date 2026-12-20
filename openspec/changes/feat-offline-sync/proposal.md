@@ -1,5 +1,10 @@
 # Change: feat-offline-sync
 
+> Alcance demo (ADR-0006): en esta entrega se implementa solo la UI de
+> sincronización (panel T6, estados, reintento simulado y advertencia de salida).
+> Service Worker, IndexedDB y outbox reales quedan **diferidos**; los requisitos
+> de abajo describen esa fase posterior.
+
 ## Why
 Los técnicos trabajan con conectividad irregular. Se requiere capacidad offline práctica (lectura cacheada, borradores locales, cola de sincronización) sin pérdida de datos y con manejo claro de conflictos.
 

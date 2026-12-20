@@ -18,13 +18,16 @@ React/Next.js y la entrega es una demo, no una app de tiendas.
 - Route groups por rol: `(auth)`, `(tecnico)` y `(admin)`, con layouts distintos
   (mobile-first vs desktop-first) y guardas en middleware.
 - **Capa `/api/v1`** con Route Handlers que implementan `contract/openapi.yaml`.
-  Dos adaptadores intercambiables: `mock` (lee `contract/seed.json`) y `supabase`.
-  La UI nunca habla con Postgres directo.
-- Auth por **cookies httpOnly** con `@supabase/ssr` (ver ADR-0002).
-- Offline con service worker + IndexedDB + outbox (ver ADR-0003).
+  Dos adaptadores intercambiables: `mock` (lee `contract/seed.json`) y `remote`
+  (backend Java vía `API_BASE_URL`). La UI nunca habla con Postgres directo.
+- Auth por **cookies httpOnly**; en la demo las emite el adaptador `mock`
+  (ver ADR-0002 y ADR-0006).
+- Offline con service worker + IndexedDB + outbox queda **diferido** en la demo;
+  por ahora solo se muestran los estados en la UI (ver ADR-0003).
 - **SDD con OpenSpec** como metodología y **Pen.dev** como fuente de diseño.
-- Demo: PWA instalada en **Android Chrome** + admin en desktop, desplegada en
-  **Vercel + Supabase cloud**.
+- Demo: PWA instalada en **Android Chrome** + admin en desktop. El despliegue con
+  Supabase cloud queda fuera del acuerdo actual; se documentará cuando exista el
+  backend Java (ver ADR-0006).
 
 ## Consecuencias
 

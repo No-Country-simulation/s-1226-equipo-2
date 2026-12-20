@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Tokens traducidos de design/fieldflow.pen (variables del documento). */
+@theme {
+  --color-ff-bg: #f7f8fa;
+  --color-ff-surface: #ffffff;
+  --color-ff-surface-muted: #eef2f7;
+  --color-ff-text: #111827;
+  --color-ff-text-muted: #4b5563;
+  --color-ff-inverse: #ffffff;
+  --color-ff-primary: #1d4ed8;
+  --color-ff-primary-soft: #dbeafe;
+  --color-ff-success: #16a34a;
+  --color-ff-warning: #f59e0b;
+  --color-ff-error: #dc2626;
+  --color-ff-border: #e5e7eb;
+  --color-ff-sync-local: #6b7280;
+  --color-ff-sync-pending: #f59e0b;
+  --color-ff-sync-syncing: #2563eb;
+  --color-ff-sync-ok: #16a34a;
+  --color-ff-sync-error: #dc2626;
+  --font-ff-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-ff-data: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-ff-bg);
+    color: var(--color-ff-text);
+    font-family: var(--font-ff-sans);
+  }
+}

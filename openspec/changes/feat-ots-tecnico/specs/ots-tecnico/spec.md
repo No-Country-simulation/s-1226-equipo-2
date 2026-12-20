@@ -26,7 +26,7 @@ El sistema SHALL presentar el detalle de una OT con cliente, sede (dirección y 
 
 #### Scenario: Acceso no autorizado
 - **WHEN** un técnico intenta acceder al detalle de una OT que no le corresponde
-- **THEN** el sistema deniega el acceso según políticas de API/RLS
+- **THEN** el sistema deniega el acceso según políticas de API/backend
 
 ### Requirement: Historial del equipo en contexto de OT
 El sistema SHALL permitir consultar el historial de intervenciones del equipo asociado a la OT (solo lectura) mediante el endpoint definido en el contrato (ej. `GET /equipos/{id}/historial`).

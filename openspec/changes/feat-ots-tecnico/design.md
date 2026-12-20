@@ -1,7 +1,8 @@
 # Design: feat-ots-tecnico
 
 ## Context
-- Fuente de verdad: `contract/openapi.yaml`, `Decisiones-MVP.md` (D12, D23), `openspec/changes/mvp-v1/design.md`.
+- Fuente de verdad: `contract/openapi.yaml` 0.2.1, `Decisiones-MVP.md` (D12, D23), `openspec/changes/mvp-v1/design.md`, ADR-0006.
+- Alcance demo: datos de `contract/seed.json` en `API_MODE=mock`; backend Java en `API_MODE=remote`.
 
 ## Decisions
 - Consumir API via `/api/v1` (adaptador mock primero recomendado para desarrollo independiente).

@@ -3,9 +3,13 @@
 Documentación de kickoff y artefactos de contrato para el MVP de FieldFlow
 (gestión de operaciones técnicas en campo · simulación No Country).
 
-**Estado: alcance v2 cerrado (2026-12-12).** Decisiones tomadas, contrato/esquema/seed
-listos y frontend definido como **una sola PWA Next.js** con backend Supabase. Se
-retira Flutter. Siguiente: OpenSpec `mvp-v1` + scaffold `web/` (Etapa 1, lun 14).
+**Estado (2026-12-19): alcance v2 cerrado + acuerdo de equipo actualizado.** El
+backend lo implementa otro integrante en **Java**; el frente entrega una **PWA
+Next.js** con pantallas alimentadas por un **adaptador mock** (`contract/seed.json`)
+mientras el API real no está lista. `contract/openapi.yaml` es la fuente de verdad;
+`schema.sql`/`seed.sql` quedan como referencia de reglas de negocio, no se ejecutan.
+Se retira Flutter. El scaffold de `web/` ya existe; las pantallas se implementan
+en los changes `feat-*`.
 
 ## Por dónde empezar
 
@@ -14,11 +18,11 @@ retira Flutter. Siguiente: OpenSpec `mvp-v1` + scaffold `web/` (Etapa 1, lun 14)
 | Entender el MVP en 10 minutos | `FieldFlow-MVP.md` (o el PDF) |
 | Ver decisiones y alcance final | `Decisiones-MVP.md` |
 | Implementar contra la API | `contract/openapi.yaml` |
-| Montar Supabase | `contract/README.md` + `contract/schema.sql` + `contract/seed.sql` |
-| Entender el porqué de una decisión | `docs/adr/` |
+| Montar Supabase (diferido, solo referencia) | `contract/README.md` + `contract/schema.sql` + `contract/seed.sql` |
+| Entender el porqué de una decisión | `docs/adr/` (ADR-0006 = acuerdo actual) |
 | Ver el análisis y los diagramas | `FieldFlow-Referencia.md` (o el PDF) |
-| Saber qué falta para arrancar el lunes | `PENDIENTES-ALCANCE-V2.md` |
-| Construir la PWA | `AGENTS.md` + `openspec/changes/mvp-v1/` + `design/` |
+| Saber qué faltaba para arrancar | `PENDIENTES-ALCANCE-V2.md` (histórico) |
+| Construir la PWA | `web/README.md` + `openspec/changes/mvp-v1/` + `design/` |
 
 ## Estructura
 
@@ -31,7 +35,7 @@ retira Flutter. Siguiente: OpenSpec `mvp-v1` + scaffold `web/` (Etapa 1, lun 14)
 ├── AGENTS.md                 # Constitución del proyecto (pendiente 13-dic)
 ├── openspec/                 # SDD (ver sección “Trabajo en equipo con OpenSpec”)
 ├── design/                   # Wireframes y referencia de diseño
-├── web/                      # PWA Next.js 16 + TypeScript + Tailwind (a crear)
+├── web/                      # PWA Next.js 16 + TypeScript + Tailwind (scaffold listo)
 ├── contract/
 │   ├── openapi.yaml          # Contrato OpenAPI 3.1 (fuente de verdad)
 │   ├── schema.sql            # DDL Supabase + RLS + RPC de transición
@@ -56,6 +60,20 @@ retira Flutter. Siguiente: OpenSpec `mvp-v1` + scaffold `web/` (Etapa 1, lun 14)
 - **Fuentes de verdad:** `contract/openapi.yaml`, `Decisiones-MVP.md`, `FieldFlow-MVP.md`, diseño en `design/`. Si hay duda, prevalecen estos sobre notas sueltas.
 - **Convención en PRs/issues:** indicar “Trabaja en `feat-<nombre>` (contexto `mvp-v1`)”. Ajustes globales (contrato/decisiones/diseño) se discuten y se reflejan en `mvp-v1` y luego en los `feat-*` afectados.
 - **Validación:** antes de cerrar un change, ejecutar `openspec validate <nombre-change> --strict` (ej. `openspec validate feat-auth --strict`).
+
+## Estado de la entrega (demo con mocks)
+
+- **Backend:** Java, desarrollado por otro integrante. Se conecta mediante
+  `API_MODE=remote` + `API_BASE_URL`; el contrato es `contract/openapi.yaml`.
+- **Frontend:** `web/` (Next.js 16). Las 9 pantallas Must se implementan en los
+  changes `feat-*`; los datos salen de `contract/seed.json` en modo `mock`.
+- **Diseño:** `design/fieldflow.pen` es la referencia visual; los textos de los
+  mockups se sustituyen por los datos del seed (por ejemplo, Hotel Aurora en vez de
+  Acme Corp).
+- **Alcance de la demo:** sin Supabase, sin Service Worker ni IndexedDB reales.
+  Los estados de sincronización y el panel T6 se muestran solo en la UI.
+- **Pendiente de coordinar con backend:** `GET /ots` (listado admin, pantalla A2)
+  no estaba en el contrato 0.2.0; se agregó en la versión actual del OpenAPI.
 
 ## PDFs
 

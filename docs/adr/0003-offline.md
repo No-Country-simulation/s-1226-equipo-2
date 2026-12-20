@@ -1,8 +1,13 @@
 # ADR-0003 — Offline de MVP: cache + autosave + outbox en la PWA
 
-- **Estado:** aceptada (revisada)
+- **Estado:** aceptada; **diferida en la entrega demo** (ver ADR-0006)
 - **Fecha:** 2026-12-12
 - **Decisión relacionada:** D6, D14, D18
+
+> Nota (2026-12-19): la demo muestra solo los estados de sincronización y el
+> panel T6 con datos simulados. No se implementan Service Worker, IndexedDB ni
+> outbox reales en esta entrega; la decisión completa sigue vigente para la fase
+> posterior de desarrollo.
 
 ## Contexto
 

@@ -1,8 +1,12 @@
 # ADR-0004 — Fotos y firma en Supabase Storage
 
-- **Estado:** aceptada
+- **Estado:** aceptada; **no vigente en la entrega demo** (ver ADR-0006)
 - **Fecha:** 2026-12-10
 - **Decisión relacionada:** D9
+
+> Nota (2026-12-19): en la demo la firma se captura en canvas y se mantiene como
+> PNG en memoria/local del navegador; las fotos usan previsualización local. No hay
+> bucket Supabase ni URLs firmadas hasta que se integre el backend Java.
 
 ## Contexto
 

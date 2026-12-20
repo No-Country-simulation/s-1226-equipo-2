@@ -24,9 +24,9 @@ Implementar el flujo de ejecución en campo (checklist snapshot, notas/medicione
 - `feat-ots-tecnico` (detalle y transiciones base) disponible.
 - Endpoints de ejecución/evidencias/conformidad disponibles.
 
-## Alcance (resumen)
-- Ejecución: checklist editable según reglas, autosave local de borradores.
-- Fotos: captura/selección + compresión (JPEG ~1280px) + subida según contrato.
+## Alcance de la demo (resumen)
+- Ejecución: checklist editable según reglas y estado visual "Guardado local" (IndexedDB diferido).
+- Fotos: captura/selección + previsualización local y estados de carga simulados (compresión/Storage diferidos).
 - `completar_trabajo`: solo si checklist 100% (N/A con justificación) + ≥1 nota/obs.
 - Conformidad: formulario + firma canvas (PNG) + envío; no cambia estado.
 
@@ -40,9 +40,9 @@ Implementar el flujo de ejecución en campo (checklist snapshot, notas/medicione
 - Manejo de estados de carga/error en subida de fotos.
 
 ## Definición de hecho (DoD)
-- [ ] Borradores se guardan localmente durante la edición (según diseño acordado).
+- [ ] La UI muestra "Guardado local" durante la edición (autosave real diferido).
 - [ ] No se permite completar trabajo si no se cumplen puertas; mensajes claros.
-- [ ] Fotos suben con compresión y estados de error manejados.
+- [ ] Las fotos muestran estados de carga/error simulados (compresión real diferida).
 - [ ] Conformidad se registra y la OT queda en `pendiente_conformidad` (sin auto-finalizar).
 - [ ] `openspec validate feat-ejecucion-conformidad --strict` pasa.
 

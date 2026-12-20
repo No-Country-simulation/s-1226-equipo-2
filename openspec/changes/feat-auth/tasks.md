@@ -1,17 +1,17 @@
 # Tasks: feat-auth
 
 ## 1. Setup & config
-- [ ] 1.1 Configurar variables de entorno Supabase (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, etc.) y documentar en README
-- [ ] 1.2 Instalar/configurar `@supabase/ssr` en `web/`
+- [ ] 1.1 Documentar variables de entorno de sesión (`FF_SESSION_SECRET`) en `web/README.md`
+- [ ] 1.2 Implementar helper de firma/lectura de cookie httpOnly con `next/headers`
 
 ## 2. Implementación
-- [ ] 2.1 Implementar clients (browser/server) y utilidades de sesión
-- [ ] 2.2 Implementar `middleware.ts` (refresh + protección por rol)
-- [ ] 2.3 Implementar página/login flujo (UI) y handlers según contrato (`/auth/login`, `/auth/logout`, `/auth/me`)
+- [ ] 2.1 Implementar `/auth/login` validando credenciales del seed y devolviendo el perfil con rol
+- [ ] 2.2 Implementar `/auth/logout` y `/auth/me`
+- [ ] 2.3 Implementar pantallas T1 (técnico) y A1 (admin) con error inline y redirección por rol
 - [ ] 2.4 Implementar guardas en layouts `(tecnico)` y `(admin)`
 
 ## 3. Validación
 - [ ] 3.1 Probar login técnico y admin con usuarios demo del seed
 - [ ] 3.2 Verificar redirecciones y bloqueo cruzado de roles
 - [ ] 3.3 Verificar logout y comportamiento sin sesión
-- [ ] 3.4 Ejecutar `openspec validate feat-auth --strict` (si el change está completo)
+- [ ] 3.4 Ejecutar `openspec validate feat-auth --strict`

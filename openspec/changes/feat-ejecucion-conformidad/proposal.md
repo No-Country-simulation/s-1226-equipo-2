@@ -12,7 +12,7 @@ El técnico debe registrar la ejecución en campo (checklist, notas/mediciones/o
 ## Impact
 - Affected specs: `ejecucion-conformidad`
 - Affected code (previsto): UI ejecución/conformidad, storage local (borradores), integración evidencias/conformidad con API, utilidades de compresión de imagen.
-- Dependencias: `feat-ots-tecnico` (detalle y transiciones base), `contract/openapi.yaml`, Supabase Storage/endpoint de evidencias según contrato.
+- Dependencias: `feat-ots-tecnico` (detalle y transiciones base), `contract/openapi.yaml`, adaptador `mock` (o backend Java en `API_MODE=remote`) y endpoint de evidencias según contrato.
 
 ## Out of Scope
 - Outbox/offline avanzado y sincronización robusta — cubierto en `feat-offline-sync` (esta feature puede asumir online o integrar puntos de integración definidos).

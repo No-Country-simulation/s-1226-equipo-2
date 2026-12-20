@@ -6,7 +6,7 @@
 - Fecha objetivo: ___________________
 
 ## Objetivo
-Implementar autenticación y control de acceso por rol (`admin` | `tecnico`) para la PWA FieldFlow, usando Supabase Auth con cookies httpOnly (`@supabase/ssr`) y guardas en rutas/layouts.
+Implementar autenticación y control de acceso por rol (`admin` | `tecnico`) para la PWA FieldFlow, usando cookies httpOnly firmadas por la PWA en modo `mock` (credenciales del seed) y guardas en layouts. En `API_MODE=remote` la sesión la emite el backend Java (ADR-0006).
 
 ## Change OpenSpec
 - `openspec/changes/feat-auth/`
@@ -21,8 +21,8 @@ Implementar autenticación y control de acceso por rol (`admin` | `tecnico`) par
 
 ## Alcance (resumen)
 - Login/logout y sesión actual según contrato.
-- Middleware + refresh de sesión.
-- Guardas por rol en `(auth)`, `(tecnico)`, `(admin)`.
+- Cookie httpOnly firmada (`FF_SESSION_SECRET`) y `/auth/me`.
+- Guardas por rol en `(tecnico)` y `(admin)`; login técnico (T1) y admin (A1).
 - Sin tokens en `localStorage`.
 
 ## Fuera de alcance
