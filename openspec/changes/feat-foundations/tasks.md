@@ -7,10 +7,10 @@
 - [x] 1.4 Configurar `.env.example` / documentación de env vars (`API_MODE`, `API_BASE_URL`, `FF_SESSION_SECRET`)
 - [x] 1.5 Verificar `npm run typecheck`, `npm run lint` y `npm run build`
 
-## 2. API `/api/v1` mínima (pendiente)
-- [ ] 2.1 Implementar `GET /api/v1/health` (respuesta OK)
-- [ ] 2.2 Implementar adaptador `mock` que lea `contract/seed.json` (definir estrategia de carga de archivo)
-- [ ] 2.3 Implementar switch `API_MODE=mock|remote` (si `remote` no está listo, responder error claro o no exponer rutas aún)
+## 2. API `/api/v1` mínima 
+- [x] 2.1 Implementar `GET /api/v1/health` (respuesta OK)
+- [x] 2.2 Implementar adaptador `mock` que lea `contract/seed.json` (definir estrategia de carga de archivo)
+- [x] 2.3 Implementar switch `API_MODE=mock|remote` (si `remote` no está listo, responder error claro o no exponer rutas aún)
 - [ ] 2.4 (Opcional pero recomendado) Añadir un endpoint mock de ejemplo alineado a contrato para validar el patrón (ej. listado mínimo) — documentar decisión
 
 ## 3. Validación (pendiente)
