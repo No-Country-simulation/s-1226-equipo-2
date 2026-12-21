@@ -1,0 +1,309 @@
+{
+ "_meta": {
+  "descripcion": "Escenario de demo: visita fallida por falta de repuesto y segunda visita (OT-2026-0010).",
+  "generado_con": "docs/datos/scripts/escenario_visita_fallida.py",
+  "contrato": "0.2.1"
+ },
+ "antes_de_la_demo": {
+  "ordenes_trabajo": [
+   {
+    "id": "00000000-0000-0000-0000-000000000610",
+    "codigo": "OT-2026-0010",
+    "cliente_id": "00000000-0000-0000-0000-000000000101",
+    "sede_id": "00000000-0000-0000-0000-000000000201",
+    "equipo_id": "00000000-0000-0000-0000-000000000302",
+    "tipo_servicio_id": "00000000-0000-0000-0000-000000000401",
+    "prioridad": "alta",
+    "estado": "asignada",
+    "descripcion": "Bomba hidráulica pierde presión en los pisos altos. Reportado por recepción.",
+    "fecha": "hoy",
+    "hora_inicio": "14:00",
+    "hora_fin": "16:00",
+    "duracion_min": 120
+   }
+  ],
+  "asignaciones": [
+   {
+    "id": "00000000-0000-0000-0000-000000000810",
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "tecnico_id": "00000000-0000-0000-0000-000000000503",
+    "es_dueno": true,
+    "activa": false
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000811",
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "tecnico_id": "00000000-0000-0000-0000-000000000503",
+    "es_dueno": true,
+    "activa": true
+   }
+  ],
+  "historial": [
+   {
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "estado_anterior": "pendiente",
+    "estado_nuevo": "asignada",
+    "evento": "asignar",
+    "motivo": null,
+    "actor_id": "00000000-0000-0000-0000-000000000501",
+    "ocurrido_en": "2026-12-08T16:00:00Z"
+   },
+   {
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "estado_anterior": "asignada",
+    "estado_nuevo": "en_camino",
+    "evento": "iniciar_viaje",
+    "motivo": null,
+    "actor_id": "00000000-0000-0000-0000-000000000503",
+    "ocurrido_en": "2026-12-09T13:40:00Z"
+   },
+   {
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "estado_anterior": "en_camino",
+    "estado_nuevo": "en_ejecucion",
+    "evento": "iniciar_trabajo",
+    "motivo": null,
+    "actor_id": "00000000-0000-0000-0000-000000000503",
+    "ocurrido_en": "2026-12-09T14:05:00Z"
+   },
+   {
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "estado_anterior": "en_ejecucion",
+    "estado_nuevo": "reprogramada",
+    "evento": "reprogramar",
+    "motivo": "Falta repuesto: sello mecánico de la bomba. Se pidió al proveedor.",
+    "actor_id": "00000000-0000-0000-0000-000000000501",
+    "ocurrido_en": "2026-12-09T15:00:00Z"
+   },
+   {
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "estado_anterior": "reprogramada",
+    "estado_nuevo": "asignada",
+    "evento": "confirmar_agenda",
+    "motivo": null,
+    "actor_id": "00000000-0000-0000-0000-000000000501",
+    "ocurrido_en": "2026-12-09T21:30:00Z"
+   }
+  ],
+  "ejecuciones": [
+   {
+    "id": "00000000-0000-0000-0000-000000000910",
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "tecnico_id": "00000000-0000-0000-0000-000000000503",
+    "numero_ejecucion": 1,
+    "iniciada_en": "2026-12-09T14:05:00Z",
+    "cerrada_en": "2026-12-09T15:00:00Z",
+    "notas": "Sello mecánico dañado: fuga en el eje. Falta el repuesto; se pidió al proveedor.",
+    "observaciones": "La bomba queda fuera de servicio hasta el cambio.",
+    "mediciones": [
+     {
+      "nombre": "Presión de descarga",
+      "valor": "3.1",
+      "unidad": "bar"
+     }
+    ],
+    "checklist": [
+     {
+      "item_id": "item_1",
+      "etiqueta": "Verificar estado general del equipo",
+      "tipo": "booleano",
+      "resultado": "si",
+      "valor": null,
+      "observacion": null,
+      "completado": true
+     },
+     {
+      "item_id": "item_2",
+      "etiqueta": "Revisar conexiones y cableado",
+      "tipo": "booleano",
+      "resultado": "si",
+      "valor": null,
+      "observacion": null,
+      "completado": true
+     },
+     {
+      "item_id": "item_3",
+      "etiqueta": "Medir voltaje de operación",
+      "tipo": "numero",
+      "resultado": "221",
+      "valor": 221,
+      "observacion": null,
+      "completado": true
+     },
+     {
+      "item_id": "item_4",
+      "etiqueta": "Probar funcionamiento tras intervención",
+      "tipo": "booleano",
+      "resultado": null,
+      "valor": null,
+      "observacion": null,
+      "completado": false
+     },
+     {
+      "item_id": "item_5",
+      "etiqueta": "Limpiar y dejar área de trabajo",
+      "tipo": "booleano",
+      "resultado": null,
+      "valor": null,
+      "observacion": null,
+      "completado": false
+     }
+    ],
+    "evidencias": [
+     {
+      "id": "00000000-0000-0000-0000-00000000c101",
+      "ejecucion_id": "00000000-0000-0000-0000-000000000910",
+      "storage_path": "evidencias/demo/OT-2026-0010/0-1.jpg",
+      "mime_type": "image/jpeg",
+      "ancho": 1600,
+      "alto": 1200,
+      "bytes": 412000,
+      "capturada_en": "2026-12-09T14:20:00Z",
+      "subida_en": "2026-12-09T14:21:00Z"
+     }
+    ],
+    "conformidad": null
+   }
+  ]
+ },
+ "durante_la_demo": {
+  "estado_final_ot": "finalizada",
+  "historial": [
+   {
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "estado_anterior": "asignada",
+    "estado_nuevo": "en_camino",
+    "evento": "iniciar_viaje",
+    "motivo": null,
+    "actor_id": "00000000-0000-0000-0000-000000000503",
+    "ocurrido_en": "2026-12-10T18:40:00Z"
+   },
+   {
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "estado_anterior": "en_camino",
+    "estado_nuevo": "en_ejecucion",
+    "evento": "iniciar_trabajo",
+    "motivo": null,
+    "actor_id": "00000000-0000-0000-0000-000000000503",
+    "ocurrido_en": "2026-12-10T19:05:00Z"
+   },
+   {
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "estado_anterior": "en_ejecucion",
+    "estado_nuevo": "pendiente_conformidad",
+    "evento": "completar_trabajo",
+    "motivo": null,
+    "actor_id": "00000000-0000-0000-0000-000000000503",
+    "ocurrido_en": "2026-12-10T20:20:00Z"
+   },
+   {
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "estado_anterior": "pendiente_conformidad",
+    "estado_nuevo": "finalizada",
+    "evento": "finalizar",
+    "motivo": null,
+    "actor_id": "00000000-0000-0000-0000-000000000501",
+    "ocurrido_en": "2026-12-10T20:35:00Z"
+   }
+  ],
+  "ejecuciones": [
+   {
+    "id": "00000000-0000-0000-0000-000000000911",
+    "ot_id": "00000000-0000-0000-0000-000000000610",
+    "tecnico_id": "00000000-0000-0000-0000-000000000503",
+    "numero_ejecucion": 2,
+    "iniciada_en": "2026-12-10T19:05:00Z",
+    "cerrada_en": "2026-12-10T20:20:00Z",
+    "notas": "Se cambió el sello mecánico. Presión estable después de 30 minutos de prueba.",
+    "observaciones": "Cliente informado del trabajo.",
+    "mediciones": [
+     {
+      "nombre": "Presión de descarga",
+      "valor": "6.2",
+      "unidad": "bar"
+     }
+    ],
+    "checklist": [
+     {
+      "item_id": "item_1",
+      "etiqueta": "Verificar estado general del equipo",
+      "tipo": "booleano",
+      "resultado": "si",
+      "valor": null,
+      "observacion": null,
+      "completado": true
+     },
+     {
+      "item_id": "item_2",
+      "etiqueta": "Revisar conexiones y cableado",
+      "tipo": "booleano",
+      "resultado": "si",
+      "valor": null,
+      "observacion": null,
+      "completado": true
+     },
+     {
+      "item_id": "item_3",
+      "etiqueta": "Medir voltaje de operación",
+      "tipo": "numero",
+      "resultado": "220",
+      "valor": 220,
+      "observacion": null,
+      "completado": true
+     },
+     {
+      "item_id": "item_4",
+      "etiqueta": "Probar funcionamiento tras intervención",
+      "tipo": "booleano",
+      "resultado": "si",
+      "valor": null,
+      "observacion": null,
+      "completado": true
+     },
+     {
+      "item_id": "item_5",
+      "etiqueta": "Limpiar y dejar área de trabajo",
+      "tipo": "booleano",
+      "resultado": "si",
+      "valor": null,
+      "observacion": null,
+      "completado": true
+     }
+    ],
+    "evidencias": [
+     {
+      "id": "00000000-0000-0000-0000-00000000c111",
+      "ejecucion_id": "00000000-0000-0000-0000-000000000911",
+      "storage_path": "evidencias/demo/OT-2026-0010/1-1.jpg",
+      "mime_type": "image/jpeg",
+      "ancho": 1600,
+      "alto": 1200,
+      "bytes": 412000,
+      "capturada_en": "2026-12-10T19:10:00Z",
+      "subida_en": "2026-12-10T19:11:00Z"
+     },
+     {
+      "id": "00000000-0000-0000-0000-00000000c112",
+      "ejecucion_id": "00000000-0000-0000-0000-000000000911",
+      "storage_path": "evidencias/demo/OT-2026-0010/1-2.jpg",
+      "mime_type": "image/jpeg",
+      "ancho": 1600,
+      "alto": 1200,
+      "bytes": 412000,
+      "capturada_en": "2026-12-10T20:10:00Z",
+      "subida_en": "2026-12-10T20:11:00Z"
+     }
+    ],
+    "conformidad": {
+     "id": "00000000-0000-0000-0000-000000000a10",
+     "firmante_nombre": "Lucía Pardo",
+     "firmante_cargo": "Jefa de operaciones",
+     "resultado": "conforme",
+     "comentario": null,
+     "firma_url": "firmas/demo/OT-2026-0010.png",
+     "registrada_en": "2026-12-10T20:15:00Z"
+    }
+   }
+  ]
+ }
+}

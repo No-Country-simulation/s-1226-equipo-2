@@ -14,6 +14,7 @@ Este directorio contiene un archivo de tarea **por cada change** `feat-*` para a
 - `TASK-feat-ejecucion-conformidad.md` → `openspec/changes/feat-ejecucion-conformidad/`
 - `TASK-feat-offline-sync.md` → `openspec/changes/feat-offline-sync/` (solo UI en la demo)
 - `TASK-feat-admin-ots.md` → `openspec/changes/feat-admin-ots/`
+- `TASK-feat-datos.md` → `openspec/changes/feat-datos/` (el change se crea en la tarea DATOS-01)
 
 ## Cómo usar
 1. Asigna un archivo/tarea a una persona (o crea un issue/ticket en tu plataforma y pega el contenido).

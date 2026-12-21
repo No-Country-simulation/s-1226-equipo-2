@@ -1,0 +1,683 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.ff { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.ff-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.ff-lead { font-size: var(--cds-font-size-body); margin: var(--cds-gap-sm) 0 0; max-width: 72ch; line-height: 1.5; }
+.ff-lead b, .ff-pie b { font-variant-numeric: tabular-nums; }
+.ff-aviso { margin: var(--cds-gap-md) 0 0; padding: var(--cds-pad-sm) var(--cds-pad-md); border-left: 3px solid var(--color-warn); background: var(--color-panel); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 80ch; border-radius: var(--cds-radius); }
+.ff-meta { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; font-variant-numeric: tabular-nums; }
+.ff-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.ff-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.ff-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); max-width: 78ch; line-height: 1.5; }
+.ff-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.ff-dos { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.ff-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.ff-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.ff-kpi-valor { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: var(--cds-gap-xs) 0; font-variant-numeric: tabular-nums; }
+.ff-pie { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 0; line-height: 1.5; }
+.ff-chart { position: relative; min-height: 96px; }
+.ff-chart svg { display: block; overflow: visible; }
+.ff-etq { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.ff-val { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.ff-tip { position: absolute; pointer-events: none; z-index: 2; max-width: 260px; padding: var(--cds-pad-xs) var(--cds-pad-sm); background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); font-size: var(--cds-font-size-caption); color: var(--color-fg); }
+.ff-leyenda { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--cds-text-secondary); margin: 0 0 var(--cds-gap-sm); padding: 0; list-style: none; }
+.ff-leyenda li { display: flex; align-items: center; gap: var(--cds-gap-xs); }
+.ff-punto { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.ff-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: var(--cds-gap-sm); margin: 0 0 var(--cds-gap-md); }
+.ff-cifra { margin: 0; }
+.ff-cifra b { display: block; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+.ff-cifra span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ff-tabla-wrap { overflow: auto; max-height: 460px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.ff-tabla { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.ff-tabla th, .ff-tabla td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.ff-tabla thead th { position: sticky; top: 0; background: var(--color-panel); font-weight: var(--cds-font-weight-medium); z-index: 1; }
+.ff-tabla-chica { margin-top: var(--cds-gap-xs); }
+.ff-ok { color: var(--color-ok); }
+.ff-falta { color: var(--color-bad); font-weight: var(--cds-font-weight-medium); }
+.ff-na { color: var(--color-fg-muted); }
+.ff-controles { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); margin: 0 0 var(--cds-gap-md); font-size: var(--cds-font-size-caption); }
+.ff-error { color: var(--color-bad); font-size: var(--cds-font-size-caption); margin: 0; }
+.ff-notas { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+.ff-notas summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+.ff-notas dt { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); margin-top: var(--cds-gap-sm); }
+.ff-notas dd { margin: 0; max-width: 85ch; }
+@media print { .ff-tabla-wrap { max-height: none; overflow: visible; } }
+</style>
+
+<div class="ff">
+  <header id="encabezado">
+    <h1 class="ff-title">Indicadores de FieldFlow</h1>
+    <p class="ff-lead" id="resumen">De <b data-draw="lead_fin" data-source="kpis" data-field="valor" data-where="id=n_finalizadas">—</b> OTs finalizadas, el <b data-draw="lead_k1" data-source="kpis" data-field="valor" data-where="id=k1_estricta">—</b> % tiene el expediente completo cuando la foto es obligatoria, y el elemento que más falta es: <b data-draw="lead_falta" data-source="faltantes" data-field="elemento" data-row="0">—</b>. En el arreglo a la primera visita, la diferencia entre el vínculo de B-06 y la regla actual de 30 días es de <b data-draw="lead_k4" data-source="kpis" data-field="valor" data-where="id=k4_brecha">—</b> puntos.</p>
+    <p class="ff-aviso" id="aviso">Datos de prueba sintéticos (DATOS-08). Un generador simuló la operación con los catálogos del seed y parámetros propios: las cifras muestran qué decisión permite cada indicador, no cómo opera una empresa real.</p>
+    <p class="ff-meta" id="periodo">OTs creadas entre <span data-draw="periodo" data-source="kpis" data-field="texto" data-where="id=periodo">—</span> · <span data-draw="n_ots" data-source="kpis" data-field="valor" data-where="id=n_ots">—</span> OTs en total</p>
+  </header>
+
+  <section id="indicadores" aria-label="Indicadores principales">
+    <div class="ff-grid">
+      <article class="ff-card" id="kpi-k1" data-embeddable>
+        <p class="ff-kpi-label">K1 · Expediente completo (foto obligatoria)</p>
+        <p class="ff-kpi-valor"><span class="dash-skeleton" data-draw="k1e" data-source="kpis" data-field="valor" data-where="id=k1_estricta">—</span> %</p>
+        <p class="ff-pie">Sin exigir la foto: <b data-draw="k1m" data-source="kpis" data-field="valor" data-where="id=k1_mvp">—</b> %. Es el criterio de éxito del reto.</p>
+      </article>
+      <article class="ff-card" id="kpi-k3" data-embeddable>
+        <p class="ff-kpi-label">K3 · Inicio dentro de la ventana acordada</p>
+        <p class="ff-kpi-valor"><span class="dash-skeleton" data-draw="k3" data-source="kpis" data-field="valor" data-where="id=k3">—</span> %</p>
+        <p class="ff-pie"><b data-draw="k3n" data-source="kpis" data-field="num" data-where="id=k3">—</b> de <b data-draw="k3d" data-source="kpis" data-field="den" data-where="id=k3">—</b> OTs empezaron dentro de su ventana vigente.</p>
+      </article>
+      <article class="ff-card" id="kpi-k4" data-embeddable>
+        <p class="ff-kpi-label">K4 · Arreglo a la primera visita (con B-06)</p>
+        <p class="ff-kpi-valor"><span class="dash-skeleton" data-draw="k4" data-source="kpis" data-field="valor" data-where="id=k4_vinculo">—</span> %</p>
+        <p class="ff-pie">Con la regla actual de 30 días: <b data-draw="k4h" data-source="kpis" data-field="valor" data-where="id=k4_heuristica">—</b> %.</p>
+      </article>
+      <article class="ff-card" id="kpi-k5" data-embeddable>
+        <p class="ff-kpi-label">K5 · Desviación de duración de las correctivas (mediana)</p>
+        <p class="ff-kpi-valor"><span class="dash-skeleton" data-draw="k5" data-source="kpis" data-field="valor" data-where="id=k5_mediana_correctivo">—</span> %</p>
+        <p class="ff-pie">Percentil 90: <b data-draw="k5p" data-source="kpis" data-field="valor" data-where="id=k5_p90_correctivo">—</b> %. Negativo: se tardó menos de lo planificado.</p>
+      </article>
+      <article class="ff-card" id="kpi-k7" data-embeddable>
+        <p class="ff-kpi-label">K7 · OTs reprogramadas al menos una vez</p>
+        <p class="ff-kpi-valor"><span class="dash-skeleton" data-draw="k7" data-source="kpis" data-field="valor" data-where="id=k7">—</span> %</p>
+        <p class="ff-pie"><b data-draw="k7e" data-source="kpis" data-field="valor" data-where="id=k7_eventos">—</b> reprogramaciones en <b data-draw="k7d" data-source="kpis" data-field="den" data-where="id=k7">—</b> OTs asignadas.</p>
+      </article>
+      <article class="ff-card" id="kpi-k8" data-embeddable>
+        <p class="ff-kpi-label">K8 · Cierres sin firma del cliente</p>
+        <p class="ff-kpi-valor"><span class="dash-skeleton" data-draw="k8" data-source="kpis" data-field="valor" data-where="id=k8_sin_firma">—</span> %</p>
+        <p class="ff-pie">Si sube, es el dato para justificar la aprobación diferida después del MVP.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="seccion-k1">
+    <h2 class="ff-h2">¿Quién cierra con el expediente completo?</h2>
+    <p class="ff-sub">K1 por técnico, con la foto obligatoria cuando el tipo de servicio la requiere (B-08). Al lado de cada barra: OTs completas sobre finalizadas y cuántas se cerraron sin la foto requerida. Con B-08, esas OTs no podrían cerrarse hasta subirla.</p>
+    <article class="ff-card" id="k1-tecnico" data-embeddable>
+      <h3 class="ff-h3">Expediente completo por técnico</h3>
+      <div class="ff-chart dash-skeleton" data-draw="g_k1_tecnico" data-source="k1_por_tecnico">—</div>
+    </article>
+  </section>
+
+  <section id="propuestas">
+    <h2 class="ff-h2">Qué cambia con los campos que proponemos (DATOS-04)</h2>
+    <p class="ff-sub">Los mismos hechos, medidos con el contrato actual (0.2.1) y con los campos propuestos. En datos sintéticos se conoce la verdad; con datos reales y sin estos campos, el error no se ve.</p>
+    <div class="ff-dos">
+      <article class="ff-card" id="b06-k4" data-embeddable>
+        <h3 class="ff-h3">Arreglo a la primera visita: regla de 30 días frente al vínculo de B-06</h3>
+        <div class="ff-chart dash-skeleton" data-draw="g_k4" data-source="k4_comparacion">—</div>
+        <p class="ff-pie">La regla actual marcó <b data-draw="k4_vueltas" data-source="kpis" data-field="valor" data-where="id=k4_vueltas_heuristica">—</b> vueltas; <b data-draw="k4_falsas" data-source="kpis" data-field="valor" data-where="id=k4_falsas_vueltas">—</b> eran otro problema del mismo equipo o un hallazgo de una preventiva. También puede no ver una vuelta que llega después de 30 días: aquí fueron <b data-draw="k4_nodet" data-source="kpis" data-field="valor" data-where="id=k4_no_detectadas">—</b>.</p>
+      </article>
+      <article class="ff-card" id="b01-k6" data-embeddable>
+        <h3 class="ff-h3">Antigüedad de las OTs abiertas: sin y con fecha de creación (B-01)</h3>
+        <ul class="ff-leyenda" aria-hidden="true">
+          <li><span class="ff-punto" data-serie="0"></span>Desde el primer evento (contrato actual)</li>
+          <li><span class="ff-punto" data-serie="1"></span>Desde <code>creado_en</code> (B-01)</li>
+        </ul>
+        <div class="ff-chart dash-skeleton" data-draw="g_k6" data-source="k6_tramos">—</div>
+        <p class="ff-pie">Sin B-01, <b data-draw="k6_sin" data-source="kpis" data-field="valor" data-where="id=k6_sin_fecha">—</b> OTs pendientes no tienen fecha, y las demás parecen más nuevas de lo que son: el primer evento llega después de la creación.</p>
+      </article>
+      <article class="ff-card" id="b04-k7" data-embeddable>
+        <h3 class="ff-h3">Motivos de reprogramación: texto libre frente a código (B-04)</h3>
+        <div class="ff-cifras">
+          <p class="ff-cifra"><b data-draw="k7_red" data-source="kpis" data-field="valor" data-where="id=k7_redacciones">—</b><span>redacciones distintas en texto libre</span></p>
+          <p class="ff-cifra"><b data-draw="k7_cod" data-source="kpis" data-field="valor" data-where="id=k7_codigos">—</b><span>motivos con el código de B-04</span></p>
+        </div>
+        <div class="ff-chart dash-skeleton" data-draw="g_k7_codigos" data-source="k7_codigos">—</div>
+      </article>
+      <article class="ff-card" id="b02-equipos" data-embeddable>
+        <h3 class="ff-h3">Estado actual de los equipos (B-02, pregunta 8 del brief)</h3>
+        <div class="ff-chart dash-skeleton" data-draw="g_equipos" data-source="equipos_estado">—</div>
+        <p class="ff-pie">Fuera de servicio según la última intervención:</p>
+        <div class="ff-tabla-wrap ff-tabla-chica">
+          <table class="ff-tabla" id="tabla-fuera" data-source="equipos" data-row-key="numero_serie">
+            <thead><tr><th data-field="nombre">Equipo</th><th data-field="numero_serie">Serie</th><th data-field="cliente">Cliente</th><th data-field="sede">Sede</th></tr></thead>
+            <tbody data-draw="t_fuera"></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="operacion">
+    <h2 class="ff-h2">¿Dónde se cae la agenda?</h2>
+    <p class="ff-sub">Una visita fallida obliga a volver; una reprogramación antes de viajar solo mueve la agenda. Separarlas dice si el problema es de planificación o de repuestos y especialistas.</p>
+    <div class="ff-dos">
+      <article class="ff-card" id="k7-momento" data-embeddable>
+        <h3 class="ff-h3">Momento de la reprogramación (K7)</h3>
+        <div class="ff-chart dash-skeleton" data-draw="g_k7_momento" data-source="k7_momentos">—</div>
+      </article>
+      <article class="ff-card" id="k3-tecnico" data-embeddable>
+        <h3 class="ff-h3">Inicio dentro de la ventana, por técnico (K3)</h3>
+        <div class="ff-chart dash-skeleton" data-draw="g_k3_tecnico" data-source="k3_por_tecnico">—</div>
+      </article>
+    </div>
+  </section>
+
+  <section id="expediente-ot">
+    <h2 class="ff-h2">Expediente por OT (propuesta 7)</h2>
+    <p class="ff-sub">Así se vería en el detalle del admin y en la pantalla del técnico: cada elemento completo (✓), pendiente (falta) o que no aplica (n/a). El avance del técnico cuenta los elementos 7 a 11: checklist, notas, conformidad, firma y fotos.</p>
+    <div class="ff-controles">
+      <label for="ff-filtro">Mostrar</label>
+      <select id="ff-filtro" class="dash-select" aria-label="Qué OTs mostrar">
+        <option value="en_curso">En ejecución o pendientes de conformidad</option>
+        <option value="incompletas">Finalizadas con algo pendiente</option>
+        <option value="todas">Todas las OTs</option>
+      </select>
+    </div>
+    <div class="ff-tabla-wrap">
+      <table class="ff-tabla" id="tabla-expediente" data-source="expediente" data-row-key="codigo">
+        <thead><tr>
+          <th data-field="codigo">OT</th><th data-field="estado">Estado</th><th data-field="tecnico">Técnico</th><th data-field="avance_tecnico">Avance del técnico</th>
+          <th data-field="el_cliente">1 Cliente</th><th data-field="el_ubicacion">2 Ubicación</th><th data-field="el_equipo">3 Equipo</th><th data-field="el_trabajo">4 Trabajo</th><th data-field="el_tecnico">5 Técnico</th><th data-field="el_historial">6 Cierre</th>
+          <th data-field="el_checklist">7 Checklist</th><th data-field="el_notas">8 Notas</th><th data-field="el_conformidad">9 Conformidad</th><th data-field="el_firma">10 Firma</th><th data-field="el_fotos">11 Fotos</th>
+        </tr></thead>
+        <tbody data-draw="t_expediente"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="calidad">
+    <h2 class="ff-h2">Calidad de los datos (avance de DATOS-07)</h2>
+    <p class="ff-sub">Defectos sembrados a propósito en los datos de prueba, para probar los controles antes de tener datos reales.</p>
+    <div class="ff-grid">
+      <article class="ff-card" id="cal-notas">
+        <p class="ff-kpi-label">OTs con notas genéricas («ok», «sin novedad»)</p>
+        <p class="ff-kpi-valor"><span class="dash-skeleton" data-draw="cal_notas" data-source="kpis" data-field="valor" data-where="id=cal_notas_genericas">—</span></p>
+      </article>
+      <article class="ff-card" id="cal-mediciones">
+        <p class="ff-kpi-label">OTs con mediciones que no son números («220 V», «N/A»)</p>
+        <p class="ff-kpi-valor"><span class="dash-skeleton" data-draw="cal_med" data-source="kpis" data-field="valor" data-where="id=cal_mediciones">—</span></p>
+      </article>
+      <article class="ff-card" id="cal-booleanas">
+        <p class="ff-kpi-label">OTs con respuestas sí/no fuera del estándar («Sí», «SI»)</p>
+        <p class="ff-kpi-valor"><span class="dash-skeleton" data-draw="cal_bool" data-source="kpis" data-field="valor" data-where="id=cal_booleanas">—</span></p>
+      </article>
+      <article class="ff-card" id="cal-fotos">
+        <p class="ff-kpi-label">OTs finalizadas sin la foto que su tipo requiere</p>
+        <p class="ff-kpi-valor"><span class="dash-skeleton" data-draw="cal_fotos" data-source="kpis" data-field="valor" data-where="id=cal_sin_foto">—</span></p>
+      </article>
+    </div>
+  </section>
+
+  <details class="ff-notas" id="notas">
+    <summary>Cómo se calcula cada indicador y de dónde salen los datos</summary>
+    <dl>
+      <dt>K1 · Expediente completo</dt><dd>OTs finalizadas con los 11 elementos: cliente, ubicación, equipo, trabajo, técnico dueño, evento de cierre, checklist completo, nota u observación, conformidad, firma (si el resultado la exige) y fotos (si el tipo las requiere). La variante MVP no exige la foto.</dd>
+      <dt>K3 · Cumplimiento de horario</dt><dd>OTs cuyo primer inicio de trabajo, después del último cambio de agenda, cae dentro de la ventana vigente. La puntualidad de visitas anteriores necesita B-10.</dd>
+      <dt>K4 · Arreglo a la primera visita</dt><dd>Correctivas finalizadas con una sola ejecución, sin rechazo ni reprogramación después de empezar y sin una OT de seguimiento. La regla actual adivina el seguimiento con cualquier correctiva del mismo equipo en los 30 días siguientes; con B-06 se usa el vínculo con la OT original.</dd>
+      <dt>K5 · Desviación de duración</dt><dd>Por visita completa: (duración real − planificada) ÷ planificada. No cuenta las visitas interrumpidas ni los retrabajos.</dd>
+      <dt>K6 · Antigüedad de las OTs abiertas</dt><dd>Días desde la creación hasta el último momento registrado. Sin B-01 se usa el primer evento.</dd>
+      <dt>K7 · Reprogramación</dt><dd>OTs con al menos una reprogramación sobre OTs asignadas, y sus motivos.</dd>
+      <dt>K8 · Resultado de la conformidad</dt><dd>Distribución del resultado en las OTs finalizadas; aquí se muestra la parte sin firma.</dd>
+      <dt>Datos</dt><dd>docs/datos/scripts/generar_datos_prueba.py (semilla 20261210) genera los datos; hechos_ot.py arma una fila por OT y tablero_datos.py escribe los archivos de este tablero con su código. Las reglas son las de docs/datos/metricas.md y kpis_seed.py.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+const ffNombres = {
+  el_cliente: 'cliente', el_ubicacion: 'ubicación', el_equipo: 'equipo', el_trabajo: 'trabajo a realizar',
+  el_tecnico: 'técnico', el_historial: 'evento de cierre', el_checklist: 'checklist', el_notas: 'notas',
+  el_conformidad: 'conformidad', el_firma: 'firma', el_fotos: 'fotos'
+};
+const ffMotivos = {
+  cliente_no_disponible: 'Cliente no disponible', cambio_prioridad: 'Cambio de prioridad', sin_acceso: 'Sin acceso',
+  falta_repuesto: 'Falta repuesto', requiere_otro_tecnico: 'Requiere otro técnico', clima_o_seguridad: 'Clima o seguridad'
+};
+const ffEstadosEquipo = [
+  ['operativo', 'Operativo'], ['con_observaciones', 'Con observaciones'], ['fuera_de_servicio', 'Fuera de servicio'],
+  ['sin_intervencion', 'Sin intervención registrada']
+];
+
+dash.calc('kpis', {
+  inputs: ['ots', 'reprogramaciones', 'expediente'],
+  title: 'Indicadores principales',
+  description: 'Una fila por cifra de la página, calculada sobre la tabla de hechos de las OTs, las reprogramaciones y el expediente.',
+  fn: (ots, reprogramaciones, expediente) => {
+    const pct = (n, d) => (d ? Math.round(1000 * n / d) / 10 : null);
+    const r1 = (v) => (v === null ? null : Math.round(10 * v) / 10);
+    const def = (v) => v !== null && v !== undefined;
+    const fin = ots.filter((o) => o.estado === 'finalizada');
+    const k1e = fin.filter((o) => o.k1_estricta === true).length;
+    const k1m = fin.filter((o) => o.k1_mvp === true).length;
+    const k3 = ots.filter((o) => def(o.k3_dentro));
+    const k3s = k3.filter((o) => o.k3_dentro === true).length;
+    const k4 = ots.filter((o) => def(o.k4_primera_visita));
+    const k4v = k4.filter((o) => o.k4_primera_visita === true).length;
+    const k4h = k4.filter((o) => o.k4_primera_visita_heuristica === true).length;
+    const falsas = k4.filter((o) => o.k4_primera_visita === true && o.k4_primera_visita_heuristica === false).length;
+    const noDet = k4.filter((o) => o.k4_primera_visita === false && o.k4_primera_visita_heuristica === true).length;
+    const desv = ots.filter((o) => o.tipo === 'CORRECTIVO' && typeof o.k5_desviacion_pct === 'number')
+      .map((o) => o.k5_desviacion_pct).sort((a, b) => a - b);
+    const mitad = Math.floor(desv.length / 2);
+    const mediana = desv.length ? (desv.length % 2 ? desv[mitad] : (desv[mitad - 1] + desv[mitad]) / 2) : null;
+    const p90 = desv.length ? desv[Math.max(1, Math.ceil(0.9 * desv.length)) - 1] : null;
+    const abiertos = new Set(['pendiente', 'asignada', 'reprogramada', 'en_camino', 'en_ejecucion', 'pendiente_conformidad']);
+    const sinFecha = ots.filter((o) => abiertos.has(o.estado) && !def(o.dias_abierta_aprox)).length;
+    const asignadas = ots.filter((o) => def(o.asignada_en));
+    const reprogramadas = asignadas.filter((o) => o.n_reprogramaciones > 0).length;
+    const sinFirma = fin.filter((o) => o.conformidad === 'sin_firma').length;
+    const fechas = ots.map((o) => o.creado_en).filter(def).sort();
+    const periodo = fechas.length ? `${fechas[0].slice(0, 10)} y ${fechas[fechas.length - 1].slice(0, 10)}` : null;
+    const fila = (id, valor, num = null, den = null, texto = null) => ({id, valor, num, den, texto});
+    return [
+      fila('n_ots', ots.length),
+      fila('n_finalizadas', fin.length),
+      fila('periodo', null, null, null, periodo),
+      fila('k1_estricta', pct(k1e, fin.length), k1e, fin.length),
+      fila('k1_mvp', pct(k1m, fin.length), k1m, fin.length),
+      fila('k3', pct(k3s, k3.length), k3s, k3.length),
+      fila('k4_vinculo', pct(k4v, k4.length), k4v, k4.length),
+      fila('k4_heuristica', pct(k4h, k4.length), k4h, k4.length),
+      fila('k4_brecha', k4.length ? r1(pct(k4v, k4.length) - pct(k4h, k4.length)) : null),
+      fila('k4_vueltas_heuristica', k4.length - k4h),
+      fila('k4_falsas_vueltas', falsas),
+      fila('k4_no_detectadas', noDet),
+      fila('k5_mediana_correctivo', r1(mediana), null, desv.length),
+      fila('k5_p90_correctivo', r1(p90), null, desv.length),
+      fila('k6_sin_fecha', sinFecha),
+      fila('k7', pct(reprogramadas, asignadas.length), reprogramadas, asignadas.length),
+      fila('k7_eventos', reprogramaciones.length),
+      fila('k7_redacciones', new Set(reprogramaciones.map((r) => r.motivo)).size),
+      fila('k7_codigos', new Set(reprogramaciones.map((r) => r.motivo_codigo).filter(def)).size),
+      fila('k8_sin_firma', pct(sinFirma, fin.length), sinFirma, fin.length),
+      fila('cal_notas_genericas', ots.filter((o) => o.nota_generica === true).length),
+      fila('cal_mediciones', ots.filter((o) => o.medicion_no_numerica === true).length),
+      fila('cal_booleanas', ots.filter((o) => o.respuesta_booleana_no_estandar === true).length),
+      fila('cal_sin_foto', expediente.filter((e) => e.grupo === 'finalizada' && e.el_fotos === 'pendiente').length)
+    ];
+  }
+});
+
+dash.calc('faltantes', {
+  inputs: ['expediente'],
+  title: 'Elementos que faltan en las OTs finalizadas',
+  description: 'Cuántas OTs finalizadas tienen cada elemento del expediente pendiente, de mayor a menor.',
+  fn: (expediente) => {
+    const fin = expediente.filter((e) => e.grupo === 'finalizada');
+    return Object.keys(ffNombres)
+      .map((campo) => ({campo, elemento: ffNombres[campo], n: fin.filter((e) => e[campo] === 'pendiente').length}))
+      .filter((f) => f.n > 0)
+      .sort((a, b) => b.n - a.n || a.elemento.localeCompare(b.elemento));
+  }
+});
+
+dash.calc('k1_por_tecnico', {
+  inputs: ['ots'],
+  title: 'Expediente completo por técnico',
+  description: 'OTs finalizadas por técnico dueño, cuántas tienen el expediente completo con foto obligatoria y cuántas se cerraron sin la foto.',
+  fn: (ots) => {
+    const g = new Map();
+    ots.filter((o) => o.estado === 'finalizada').forEach((o) => {
+      const t = o.tecnico || '(sin técnico)';
+      const r = g.get(t) || {tecnico: t, finalizadas: 0, completas: 0, sin_foto: 0};
+      r.finalizadas += 1;
+      if (o.k1_estricta === true) r.completas += 1;
+      if ((o.expediente_pendientes || '').split(', ').includes('fotos')) r.sin_foto += 1;
+      g.set(t, r);
+    });
+    return [...g.values()]
+      .map((r) => ({...r, pct: Math.round(1000 * r.completas / r.finalizadas) / 10}))
+      .sort((a, b) => b.pct - a.pct || a.tecnico.localeCompare(b.tecnico));
+  }
+});
+
+dash.calc('k3_por_tecnico', {
+  inputs: ['ots'],
+  title: 'Inicio dentro de la ventana por técnico',
+  description: 'OTs con inicio en su ventana vigente sobre OTs iniciadas, por técnico dueño.',
+  fn: (ots) => {
+    const g = new Map();
+    ots.filter((o) => o.k3_dentro === true || o.k3_dentro === false).forEach((o) => {
+      const t = o.tecnico || '(sin técnico)';
+      const r = g.get(t) || {tecnico: t, iniciadas: 0, dentro: 0};
+      r.iniciadas += 1;
+      if (o.k3_dentro === true) r.dentro += 1;
+      g.set(t, r);
+    });
+    return [...g.values()]
+      .map((r) => ({...r, pct: Math.round(1000 * r.dentro / r.iniciadas) / 10}))
+      .sort((a, b) => b.pct - a.pct || a.tecnico.localeCompare(b.tecnico));
+  }
+});
+
+dash.calc('k4_comparacion', {
+  inputs: ['ots'],
+  title: 'Arreglo a la primera visita según el método',
+  description: 'Las mismas correctivas finalizadas, contando la vuelta con la regla de 30 días y con el vínculo de B-06.',
+  fn: (ots) => {
+    const k4 = ots.filter((o) => o.k4_primera_visita === true || o.k4_primera_visita === false);
+    const pct = (n) => (k4.length ? Math.round(1000 * n / k4.length) / 10 : null);
+    return [
+      {metodo: 'Regla de 30 días', primeras: k4.filter((o) => o.k4_primera_visita_heuristica === true).length, total: k4.length,
+        pct: pct(k4.filter((o) => o.k4_primera_visita_heuristica === true).length)},
+      {metodo: 'Vínculo B-06', primeras: k4.filter((o) => o.k4_primera_visita === true).length, total: k4.length,
+        pct: pct(k4.filter((o) => o.k4_primera_visita === true).length)}
+    ];
+  }
+});
+
+dash.calc('k6_tramos', {
+  inputs: ['ots'],
+  title: 'Antigüedad de las OTs abiertas por tramo',
+  description: 'OTs abiertas por tramo de días, contando desde el primer evento (contrato actual) y desde creado_en (B-01).',
+  fn: (ots) => {
+    const abiertos = new Set(['pendiente', 'asignada', 'reprogramada', 'en_camino', 'en_ejecucion', 'pendiente_conformidad']);
+    const tramo = (d) => (d === null || d === undefined ? 'sin fecha' : d < 2 ? '0–1 días' : d < 4 ? '2–3 días' : d < 8 ? '4–7 días' : 'más de 7 días');
+    const filas = ['0–1 días', '2–3 días', '4–7 días', 'más de 7 días', 'sin fecha'].map((t) => ({tramo: t, sin_b01: 0, con_b01: 0}));
+    ots.filter((o) => abiertos.has(o.estado)).forEach((o) => {
+      filas.find((f) => f.tramo === tramo(o.dias_abierta_aprox)).sin_b01 += 1;
+      filas.find((f) => f.tramo === tramo(o.dias_abierta_b01)).con_b01 += 1;
+    });
+    return filas;
+  }
+});
+
+dash.calc('k7_codigos', {
+  inputs: ['reprogramaciones'],
+  title: 'Reprogramaciones por código de motivo',
+  description: 'Cuántas reprogramaciones tiene cada código de motivo propuesto en B-04.',
+  fn: (reprogramaciones) => {
+    const g = new Map();
+    reprogramaciones.forEach((r) => { const c = r.motivo_codigo || '(sin código)'; g.set(c, (g.get(c) || 0) + 1); });
+    return [...g.entries()].map(([motivo_codigo, n]) => ({motivo_codigo, n})).sort((a, b) => b.n - a.n || a.motivo_codigo.localeCompare(b.motivo_codigo));
+  }
+});
+
+dash.calc('k7_momentos', {
+  inputs: ['reprogramaciones'],
+  title: 'Reprogramaciones por momento',
+  description: 'En qué estado estaba la OT cuando se reprogramó: antes de viajar, en camino o durante la ejecución.',
+  fn: (reprogramaciones) => {
+    const g = new Map();
+    reprogramaciones.forEach((r) => g.set(r.momento, (g.get(r.momento) || 0) + 1));
+    return [...g.entries()].map(([momento, n]) => ({momento, n})).sort((a, b) => b.n - a.n);
+  }
+});
+
+dash.calc('equipos_estado', {
+  inputs: ['equipos'],
+  title: 'Equipos por estado actual',
+  description: 'Equipos del catálogo según el estado que declaró el técnico en la última intervención (B-02).',
+  fn: (equipos) => {
+    const n = (clave) => equipos.filter((e) => (e.estado_operativo || 'sin_intervencion') === clave).length;
+    return ffEstadosEquipo.map(([estado, etiqueta]) => ({estado, etiqueta, n: n(estado)})).filter((f) => f.n > 0);
+  }
+});
+
+// Formatos con el signo menos ASCII, para que cada cifra se lea igual que su cálculo.
+const ffFmt = {
+  p1: (v) => Number(v).toFixed(1),
+  ent: (v) => String(Math.round(v)),
+  signo: (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(1)
+};
+const ffMomentos = {
+  'antes de viajar': 'Antes de viajar', 'en camino (sin acceso)': 'Sin acceso al sitio',
+  'durante la ejecución (visita fallida)': 'Visita fallida'
+};
+
+function ffNumero(calc, id, campo, formato) {
+  return (el) => {
+    const r = dash.data(calc);
+    if (r.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    const fila = r.status === 'ok' && Array.isArray(r.data) ? r.data.find((x) => x.id === id) : null;
+    const v = fila ? fila[campo] : null;
+    el.textContent = v === null || v === undefined ? '—' : formato(v);
+  };
+}
+
+function ffEstadoGrafico(el, r) {
+  if (r.status === 'loading') return false;
+  el.classList.remove('dash-skeleton');
+  if (r.status === 'ok' && Array.isArray(r.data)) return true;
+  const p = document.createElement('p');
+  p.className = 'ff-error';
+  p.textContent = r.status === 'error' ? 'No se pudo cargar este gráfico.' : '—';
+  el.replaceChildren(p);
+  return false;
+}
+
+function ffTooltip(el) {
+  const tip = document.createElement('div');
+  tip.className = 'ff-tip';
+  tip.hidden = true;
+  el.appendChild(tip);
+  return {
+    mostrar(ev, texto) {
+      tip.textContent = texto;
+      tip.hidden = false;
+      const caja = el.getBoundingClientRect();
+      const x = ev.clientX - caja.left;
+      const y = ev.clientY - caja.top;
+      tip.style.left = Math.max(0, Math.min(x + 12, caja.width - tip.offsetWidth - 4)) + 'px';
+      tip.style.top = (y + 14) + 'px';
+    },
+    ocultar() { tip.hidden = true; }
+  };
+}
+
+function ffRecortar(nodo, maximo) {
+  let texto = nodo.textContent;
+  while (nodo.getComputedTextLength() > maximo && texto.length > 4) {
+    texto = texto.slice(0, -2);
+    nodo.textContent = texto + '…';
+  }
+}
+
+// Barras horizontales: filas = [{etiqueta, valor, texto, tip, color}]
+function ffBarras(el, filas, o) {
+  el.replaceChildren();
+  if (!filas.length) {
+    const p = document.createElement('p');
+    p.className = 'ff-pie';
+    p.textContent = o.vacio || 'Sin datos para mostrar.';
+    el.appendChild(p);
+    return;
+  }
+  const ancho = Math.max(220, el.clientWidth || 320);
+  const alto = 22, sep = 8;
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', o.aria).attr('width', ancho);
+  const medidor = svg.append('g');
+  const largo = (txt, cls) => medidor.append('text').attr('class', cls).text(txt).node().getComputedTextLength();
+  const izq = Math.min((d3.max(filas, (f) => largo(f.etiqueta, 'ff-etq')) || 0) + 10, ancho * 0.42);
+  const der = (d3.max(filas, (f) => largo(f.texto, 'ff-val')) || 0) + 10;
+  medidor.remove();
+  svg.attr('height', filas.length * (alto + sep) - sep);
+  const max = o.max ?? (d3.max(filas, (f) => f.valor) || 1);
+  const x = d3.scaleLinear().domain([0, max]).range([0, Math.max(20, ancho - izq - der)]);
+  const tip = ffTooltip(el);
+  const g = svg.selectAll('g.ff-fila').data(filas).join('g').attr('class', 'ff-fila')
+    .attr('transform', (f, i) => `translate(0,${i * (alto + sep)})`);
+  g.append('text').attr('class', 'ff-etq').attr('x', izq - 8).attr('y', alto / 2).attr('dy', '0.35em')
+    .attr('text-anchor', 'end').text((f) => f.etiqueta).each(function () { ffRecortar(this, izq - 8); });
+  g.append('rect').attr('x', izq).attr('height', alto).attr('rx', 3)
+    .attr('width', (f) => Math.max(1, x(f.valor || 0))).style('fill', (f) => f.color || o.color || dash.colors[0]);
+  g.append('text').attr('class', 'ff-val').attr('x', (f) => izq + Math.max(1, x(f.valor || 0)) + 6)
+    .attr('y', alto / 2).attr('dy', '0.35em').text((f) => f.texto);
+  g.append('rect').attr('width', ancho).attr('height', alto).style('fill', 'transparent')
+    .on('pointerenter pointermove', (ev, f) => tip.mostrar(ev, f.tip || `${f.etiqueta}: ${f.texto}`))
+    .on('pointerleave', () => tip.ocultar());
+}
+
+// Dos barras por grupo: grupos = [{etiqueta, valores: [a, b], tip}]
+function ffBarrasDobles(el, grupos, o) {
+  el.replaceChildren();
+  const ancho = Math.max(220, el.clientWidth || 320);
+  const barra = 12, hueco = 3, sep = 12;
+  const altoGrupo = barra * 2 + hueco;
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', o.aria).attr('width', ancho);
+  const medidor = svg.append('g');
+  const izq = Math.min((d3.max(grupos, (f) => medidor.append('text').attr('class', 'ff-etq').text(f.etiqueta).node().getComputedTextLength()) || 0) + 10, ancho * 0.4);
+  medidor.remove();
+  svg.attr('height', grupos.length * (altoGrupo + sep) - sep);
+  const max = d3.max(grupos, (f) => d3.max(f.valores)) || 1;
+  const x = d3.scaleLinear().domain([0, max]).range([0, Math.max(20, ancho - izq - 40)]);
+  const tip = ffTooltip(el);
+  const g = svg.selectAll('g.ff-grupo').data(grupos).join('g').attr('class', 'ff-grupo')
+    .attr('transform', (f, i) => `translate(0,${i * (altoGrupo + sep)})`);
+  g.append('text').attr('class', 'ff-etq').attr('x', izq - 8).attr('y', altoGrupo / 2).attr('dy', '0.35em')
+    .attr('text-anchor', 'end').text((f) => f.etiqueta);
+  [0, 1].forEach((s) => {
+    g.append('rect').attr('x', izq).attr('y', s * (barra + hueco)).attr('height', barra).attr('rx', 2)
+      .attr('width', (f) => Math.max(1, x(f.valores[s]))).style('fill', dash.colors[s]);
+    g.append('text').attr('class', 'ff-val').attr('x', (f) => izq + Math.max(1, x(f.valores[s])) + 5)
+      .attr('y', s * (barra + hueco) + barra / 2).attr('dy', '0.35em').text((f) => ffFmt.ent(f.valores[s]));
+  });
+  g.append('rect').attr('width', ancho).attr('height', altoGrupo).style('fill', 'transparent')
+    .on('pointerenter pointermove', (ev, f) => tip.mostrar(ev, f.tip))
+    .on('pointerleave', () => tip.ocultar());
+}
+
+function ffCelda(tr, texto, clase) {
+  const td = document.createElement('td');
+  td.textContent = texto;
+  if (clase) td.className = clase;
+  tr.appendChild(td);
+  return td;
+}
+
+// Colores de la leyenda: solo estilo, fuera de los dibujos.
+document.querySelectorAll('.ff-punto[data-serie]').forEach((el) => {
+  el.style.background = dash.colors[Number(el.dataset.serie)];
+});
+
+// Números marcados
+[
+  ['lead_fin', 'n_finalizadas', 'valor', ffFmt.ent], ['lead_k1', 'k1_estricta', 'valor', ffFmt.p1],
+  ['lead_k4', 'k4_brecha', 'valor', ffFmt.p1], ['n_ots', 'n_ots', 'valor', ffFmt.ent],
+  ['k1e', 'k1_estricta', 'valor', ffFmt.p1], ['k1m', 'k1_mvp', 'valor', ffFmt.p1],
+  ['k3', 'k3', 'valor', ffFmt.p1], ['k3n', 'k3', 'num', ffFmt.ent], ['k3d', 'k3', 'den', ffFmt.ent],
+  ['k4', 'k4_vinculo', 'valor', ffFmt.p1], ['k4h', 'k4_heuristica', 'valor', ffFmt.p1],
+  ['k5', 'k5_mediana_correctivo', 'valor', ffFmt.signo], ['k5p', 'k5_p90_correctivo', 'valor', ffFmt.signo],
+  ['k7', 'k7', 'valor', ffFmt.p1], ['k7e', 'k7_eventos', 'valor', ffFmt.ent], ['k7d', 'k7', 'den', ffFmt.ent],
+  ['k8', 'k8_sin_firma', 'valor', ffFmt.p1],
+  ['k4_vueltas', 'k4_vueltas_heuristica', 'valor', ffFmt.ent], ['k4_falsas', 'k4_falsas_vueltas', 'valor', ffFmt.ent],
+  ['k4_nodet', 'k4_no_detectadas', 'valor', ffFmt.ent], ['k6_sin', 'k6_sin_fecha', 'valor', ffFmt.ent],
+  ['k7_red', 'k7_redacciones', 'valor', ffFmt.ent], ['k7_cod', 'k7_codigos', 'valor', ffFmt.ent],
+  ['cal_notas', 'cal_notas_genericas', 'valor', ffFmt.ent], ['cal_med', 'cal_mediciones', 'valor', ffFmt.ent],
+  ['cal_bool', 'cal_booleanas', 'valor', ffFmt.ent], ['cal_fotos', 'cal_sin_foto', 'valor', ffFmt.ent]
+].forEach(([nombre, id, campo, formato]) => dash.draw(nombre, ffNumero('kpis', id, campo, formato)));
+
+dash.draw('periodo', ffNumero('kpis', 'periodo', 'texto', (v) => v));
+
+dash.draw('lead_falta', (el) => {
+  const r = dash.data('faltantes');
+  if (r.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  el.textContent = r.status === 'ok' && Array.isArray(r.data) && r.data.length ? r.data[0].elemento : '—';
+});
+
+dash.draw('g_k1_tecnico', (el) => {
+  const r = dash.data('k1_por_tecnico');
+  if (!ffEstadoGrafico(el, r)) return;
+  ffBarras(el, r.data.map((f) => ({
+    etiqueta: f.tecnico, valor: f.pct,
+    texto: `${ffFmt.p1(f.pct)} % · ${f.completas}/${f.finalizadas} · ${f.sin_foto} sin foto`,
+    tip: `${f.tecnico}: ${f.completas} de ${f.finalizadas} OTs con el expediente completo; ${f.sin_foto} ${f.sin_foto === 1 ? 'cerrada' : 'cerradas'} sin la foto requerida.`
+  })), {max: 100, aria: 'Barras horizontales: porcentaje de OTs con expediente completo por técnico.'});
+});
+
+dash.draw('g_k3_tecnico', (el) => {
+  const r = dash.data('k3_por_tecnico');
+  if (!ffEstadoGrafico(el, r)) return;
+  ffBarras(el, r.data.map((f) => ({
+    etiqueta: f.tecnico, valor: f.pct, texto: `${ffFmt.p1(f.pct)} % · ${f.dentro}/${f.iniciadas}`,
+    tip: `${f.tecnico}: ${f.dentro} de ${f.iniciadas} OTs empezaron dentro de su ventana.`
+  })), {max: 100, color: dash.colors[1], aria: 'Barras horizontales: porcentaje de inicios dentro de la ventana por técnico.'});
+});
+
+dash.draw('g_k4', (el) => {
+  const r = dash.data('k4_comparacion');
+  if (!ffEstadoGrafico(el, r)) return;
+  ffBarras(el, r.data.map((f, i) => ({
+    etiqueta: f.metodo, valor: f.pct, color: dash.colors[i], texto: `${ffFmt.p1(f.pct)} %`,
+    tip: `${f.metodo}: ${f.primeras} de ${f.total} correctivas arregladas en la primera visita.`
+  })), {max: 100, aria: 'Dos barras: arreglo a la primera visita con la regla de 30 días y con el vínculo de B-06.'});
+});
+
+dash.draw('g_k6', (el) => {
+  const r = dash.data('k6_tramos');
+  if (!ffEstadoGrafico(el, r)) return;
+  ffBarrasDobles(el, r.data.map((f) => ({
+    etiqueta: f.tramo, valores: [f.sin_b01, f.con_b01],
+    tip: `${f.tramo}: ${f.sin_b01} OTs contando desde el primer evento, ${f.con_b01} contando desde creado_en.`
+  })), {aria: 'Barras agrupadas: OTs abiertas por tramo de antigüedad, sin y con fecha de creación.'});
+});
+
+dash.draw('g_k7_codigos', (el) => {
+  const r = dash.data('k7_codigos');
+  if (!ffEstadoGrafico(el, r)) return;
+  ffBarras(el, r.data.map((f) => ({
+    etiqueta: ffMotivos[f.motivo_codigo] || f.motivo_codigo, valor: f.n, texto: ffFmt.ent(f.n),
+    tip: `${ffMotivos[f.motivo_codigo] || f.motivo_codigo}: ${f.n} reprogramaciones.`
+  })), {aria: 'Barras horizontales: reprogramaciones por código de motivo.'});
+});
+
+dash.draw('g_k7_momento', (el) => {
+  const r = dash.data('k7_momentos');
+  if (!ffEstadoGrafico(el, r)) return;
+  ffBarras(el, r.data.map((f) => ({
+    etiqueta: ffMomentos[f.momento] || f.momento, valor: f.n, texto: ffFmt.ent(f.n), tip: `${f.momento}: ${f.n} reprogramaciones.`
+  })), {color: dash.colors[2] || dash.colors[0], aria: 'Barras horizontales: reprogramaciones por momento.'});
+});
+
+dash.draw('g_equipos', (el) => {
+  const r = dash.data('equipos_estado');
+  if (!ffEstadoGrafico(el, r)) return;
+  const colores = {
+    operativo: dash.colors[0], con_observaciones: 'var(--color-warn)',
+    fuera_de_servicio: 'var(--cds-chart-status-critical)', sin_intervencion: 'var(--cds-chart-muted)'
+  };
+  ffBarras(el, r.data.map((f) => ({
+    etiqueta: f.etiqueta, valor: f.n, color: colores[f.estado], texto: ffFmt.ent(f.n),
+    tip: `${f.etiqueta}: ${f.n} equipos.`
+  })), {aria: 'Barras horizontales: equipos por estado actual.', vacio: 'Sin datos: falta B-02.'});
+});
+
+dash.draw('t_fuera', (tbody) => {
+  const r = dash.data('equipos');
+  tbody.replaceChildren();
+  if (r.status !== 'ok' || !Array.isArray(r.data)) {
+    if (r.status === 'error') { const tr = document.createElement('tr'); ffCelda(tr, 'No se pudo cargar.', 'ff-error').colSpan = 4; tbody.appendChild(tr); }
+    return;
+  }
+  const filas = r.data.filter((e) => e.estado_operativo === 'fuera_de_servicio');
+  if (!filas.length) { const tr = document.createElement('tr'); ffCelda(tr, 'Ninguno.', 'ff-na').colSpan = 4; tbody.appendChild(tr); return; }
+  filas.forEach((e) => {
+    const tr = document.createElement('tr');
+    ffCelda(tr, e.nombre); ffCelda(tr, e.numero_serie); ffCelda(tr, e.cliente || '—'); ffCelda(tr, e.sede || '—');
+    tbody.appendChild(tr);
+  });
+});
+
+dash.draw('t_expediente', (tbody) => {
+  const r = dash.data('expediente');
+  tbody.replaceChildren();
+  if (r.status !== 'ok' || !Array.isArray(r.data)) {
+    if (r.status === 'error') { const tr = document.createElement('tr'); ffCelda(tr, 'No se pudo cargar la tabla.', 'ff-error').colSpan = 15; tbody.appendChild(tr); }
+    return;
+  }
+  const filtro = (document.querySelector('#ff-filtro') || {}).value || 'en_curso';
+  const filas = r.data.filter((e) =>
+    filtro === 'todas' ? true :
+    filtro === 'incompletas' ? e.grupo === 'finalizada' && e.completo_estricta === false :
+    e.grupo === 'en curso');
+  if (!filas.length) { const tr = document.createElement('tr'); ffCelda(tr, 'No hay OTs en este grupo.', 'ff-na').colSpan = 15; tbody.appendChild(tr); return; }
+  const marca = {completo: ['✓', 'ff-ok'], pendiente: ['falta', 'ff-falta'], 'no aplica': ['n/a', 'ff-na']};
+  filas.forEach((e) => {
+    const tr = document.createElement('tr');
+    ffCelda(tr, e.codigo);
+    ffCelda(tr, String(e.estado).replace(/_/g, ' '));
+    ffCelda(tr, e.tecnico || '—');
+    ffCelda(tr, e.avance_tecnico);
+    Object.keys(ffNombres).forEach((campo) => {
+      const [texto, clase] = marca[e[campo]] || [String(e[campo]), ''];
+      const td = ffCelda(tr, texto, clase);
+      td.setAttribute('aria-label', `${ffNombres[campo]}: ${e[campo]}`);
+    });
+    tbody.appendChild(tr);
+  });
+});
+
+document.querySelectorAll('#ff-filtro').forEach((sel) => sel.addEventListener('change', () => dash.draw('t_expediente')));
+</script>

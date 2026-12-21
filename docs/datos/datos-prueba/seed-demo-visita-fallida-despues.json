@@ -1,0 +1,776 @@
+{
+ "_meta": {
+  "descripcion": "Dataset de demo para el mock. Espeja contract/seed.sql con ids estables.",
+  "fecha_base": "2026-12-10",
+  "nota": "El mock reescribe las fechas de la OT-...-0001 a 'hoy' al arrancar. Las credenciales son solo para el mock; Supabase Auth las reemplaza.",
+  "escenario": "Escenario de demo: visita fallida por falta de repuesto y segunda visita (OT-2026-0010). Después de la demo."
+ },
+ "usuarios": [
+  {
+   "id": "00000000-0000-0000-0000-000000000501",
+   "email": "admin@fieldflow.demo",
+   "password": "FieldFlow123!",
+   "perfil": {
+    "id": "00000000-0000-0000-0000-000000000501",
+    "nombre": "Diana Admin",
+    "rol": "admin",
+    "telefono": "+57 300 000 0001"
+   }
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000502",
+   "email": "carlos.tecnico@fieldflow.demo",
+   "password": "FieldFlow123!",
+   "perfil": {
+    "id": "00000000-0000-0000-0000-000000000502",
+    "nombre": "Carlos Méndez",
+    "rol": "tecnico",
+    "telefono": "+57 300 000 0002"
+   }
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000503",
+   "email": "andrea.tecnico@fieldflow.demo",
+   "password": "FieldFlow123!",
+   "perfil": {
+    "id": "00000000-0000-0000-0000-000000000503",
+    "nombre": "Andrea Ríos",
+    "rol": "tecnico",
+    "telefono": "+57 300 000 0003"
+   }
+  }
+ ],
+ "clientes": [
+  {
+   "id": "00000000-0000-0000-0000-000000000101",
+   "nombre": "Hotel Aurora",
+   "contacto": "Lucía Pardo",
+   "telefono": "+57 601 555 0101",
+   "email": "operaciones@hotelaurora.demo"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000102",
+   "nombre": "Clínica San Rafael",
+   "contacto": "Jorge Nieto",
+   "telefono": "+57 601 555 0102",
+   "email": "mantenimiento@clinicasanrafael.demo"
+  }
+ ],
+ "sedes": [
+  {
+   "id": "00000000-0000-0000-0000-000000000201",
+   "cliente_id": "00000000-0000-0000-0000-000000000101",
+   "nombre": "Torre Norte",
+   "direccion": "Calle 93 #15-20",
+   "referencia": "Recepción en el lobby, pedir llave de cuarto técnico",
+   "ciudad": "Bogotá",
+   "zona_horaria": "America/Bogota"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000202",
+   "cliente_id": "00000000-0000-0000-0000-000000000101",
+   "nombre": "Sede Campestre",
+   "direccion": "Km 4 vía La Calera",
+   "referencia": "Portón negro, anunciarse en caseta",
+   "ciudad": "Bogotá",
+   "zona_horaria": "America/Bogota"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000203",
+   "cliente_id": "00000000-0000-0000-0000-000000000102",
+   "nombre": "Urgencias",
+   "direccion": "Carrera 7 #80-15",
+   "referencia": "Ingreso por puerta de servicios",
+   "ciudad": "Bogotá",
+   "zona_horaria": "America/Bogota"
+  }
+ ],
+ "equipos": [
+  {
+   "id": "00000000-0000-0000-0000-000000000301",
+   "sede_id": "00000000-0000-0000-0000-000000000201",
+   "nombre": "Ascensor principal",
+   "marca": "Otis",
+   "modelo": "Gen2",
+   "numero_serie": "OT-AS-8891",
+   "criticidad": "alta"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000302",
+   "sede_id": "00000000-0000-0000-0000-000000000201",
+   "nombre": "Bomba hidráulica",
+   "marca": "Grundfos",
+   "modelo": "CR 15-5",
+   "numero_serie": "GR-CR-2231",
+   "criticidad": "media"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000303",
+   "sede_id": "00000000-0000-0000-0000-000000000202",
+   "nombre": "Caldera",
+   "marca": "Bosch",
+   "modelo": "TR-500",
+   "numero_serie": "BO-TR-7710",
+   "criticidad": "critica"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000304",
+   "sede_id": "00000000-0000-0000-0000-000000000203",
+   "nombre": "Planta eléctrica",
+   "marca": "Caterpillar",
+   "modelo": "DE-150",
+   "numero_serie": "CAT-150-4412",
+   "criticidad": "critica"
+  }
+ ],
+ "tipos_servicio": [
+  {
+   "id": "00000000-0000-0000-0000-000000000401",
+   "codigo": "CORRECTIVO",
+   "nombre": "Mantenimiento correctivo",
+   "duracion_estimada_min": 120,
+   "requiere_foto": true,
+   "requiere_firma": true
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000402",
+   "codigo": "PREVENTIVO",
+   "nombre": "Inspección preventiva",
+   "duracion_estimada_min": 60,
+   "requiere_foto": true,
+   "requiere_firma": true
+  }
+ ],
+ "checklist_plantillas": [
+  {
+   "id": "00000000-0000-0000-0000-000000000701",
+   "tipo_servicio_id": "00000000-0000-0000-0000-000000000401",
+   "version": 1,
+   "items": [
+    {
+     "id": "item_1",
+     "etiqueta": "Verificar estado general del equipo",
+     "tipo": "booleano"
+    },
+    {
+     "id": "item_2",
+     "etiqueta": "Revisar conexiones y cableado",
+     "tipo": "booleano"
+    },
+    {
+     "id": "item_3",
+     "etiqueta": "Medir voltaje de operación",
+     "tipo": "numero"
+    },
+    {
+     "id": "item_4",
+     "etiqueta": "Probar funcionamiento tras intervención",
+     "tipo": "booleano"
+    },
+    {
+     "id": "item_5",
+     "etiqueta": "Limpiar y dejar área de trabajo",
+     "tipo": "booleano"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000702",
+   "tipo_servicio_id": "00000000-0000-0000-0000-000000000402",
+   "version": 1,
+   "items": [
+    {
+     "id": "item_1",
+     "etiqueta": "Inspección visual sin novedades",
+     "tipo": "booleano"
+    },
+    {
+     "id": "item_2",
+     "etiqueta": "Registrar horómetro",
+     "tipo": "numero"
+    },
+    {
+     "id": "item_3",
+     "etiqueta": "Confirmar ausencia de fugas",
+     "tipo": "booleano"
+    },
+    {
+     "id": "item_4",
+     "etiqueta": "Anotar recomendaciones",
+     "tipo": "texto"
+    }
+   ]
+  }
+ ],
+ "ordenes_trabajo": [
+  {
+   "id": "00000000-0000-0000-0000-000000000601",
+   "codigo": "OT-2026-0001",
+   "cliente_id": "00000000-0000-0000-0000-000000000101",
+   "sede_id": "00000000-0000-0000-0000-000000000201",
+   "equipo_id": "00000000-0000-0000-0000-000000000301",
+   "tipo_servicio_id": "00000000-0000-0000-0000-000000000401",
+   "prioridad": "alta",
+   "estado": "asignada",
+   "descripcion": "Ascensor se detiene entre pisos 3 y 4. Reportado por recepción.",
+   "fecha": "hoy",
+   "hora_inicio": "09:00",
+   "hora_fin": "11:00",
+   "duracion_min": 120
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000602",
+   "codigo": "OT-2026-0002",
+   "cliente_id": "00000000-0000-0000-0000-000000000102",
+   "sede_id": "00000000-0000-0000-0000-000000000203",
+   "equipo_id": "00000000-0000-0000-0000-000000000304",
+   "tipo_servicio_id": "00000000-0000-0000-0000-000000000402",
+   "prioridad": "critica",
+   "estado": "en_ejecucion",
+   "descripcion": "Inspección de planta eléctrica por corte de energía en urgencias.",
+   "fecha": "hoy",
+   "hora_inicio": "07:00",
+   "hora_fin": "08:30",
+   "duracion_min": 90
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000603",
+   "codigo": "OT-2026-0009",
+   "cliente_id": "00000000-0000-0000-0000-000000000101",
+   "sede_id": "00000000-0000-0000-0000-000000000201",
+   "equipo_id": "00000000-0000-0000-0000-000000000301",
+   "tipo_servicio_id": "00000000-0000-0000-0000-000000000401",
+   "prioridad": "media",
+   "estado": "finalizada",
+   "descripcion": "Mantenimiento correctivo de puerta del ascensor.",
+   "fecha": "ayer",
+   "hora_inicio": "14:00",
+   "hora_fin": "16:00",
+   "duracion_min": 120
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000610",
+   "codigo": "OT-2026-0010",
+   "cliente_id": "00000000-0000-0000-0000-000000000101",
+   "sede_id": "00000000-0000-0000-0000-000000000201",
+   "equipo_id": "00000000-0000-0000-0000-000000000302",
+   "tipo_servicio_id": "00000000-0000-0000-0000-000000000401",
+   "prioridad": "alta",
+   "estado": "finalizada",
+   "descripcion": "Bomba hidráulica pierde presión en los pisos altos. Reportado por recepción.",
+   "fecha": "hoy",
+   "hora_inicio": "14:00",
+   "hora_fin": "16:00",
+   "duracion_min": 120
+  }
+ ],
+ "asignaciones": [
+  {
+   "id": "00000000-0000-0000-0000-000000000801",
+   "ot_id": "00000000-0000-0000-0000-000000000601",
+   "tecnico_id": "00000000-0000-0000-0000-000000000502",
+   "es_dueno": true,
+   "activa": true
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000802",
+   "ot_id": "00000000-0000-0000-0000-000000000602",
+   "tecnico_id": "00000000-0000-0000-0000-000000000503",
+   "es_dueno": true,
+   "activa": true
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000803",
+   "ot_id": "00000000-0000-0000-0000-000000000603",
+   "tecnico_id": "00000000-0000-0000-0000-000000000502",
+   "es_dueno": true,
+   "activa": true
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000810",
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "tecnico_id": "00000000-0000-0000-0000-000000000503",
+   "es_dueno": true,
+   "activa": false
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000811",
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "tecnico_id": "00000000-0000-0000-0000-000000000503",
+   "es_dueno": true,
+   "activa": true
+  }
+ ],
+ "historial": [
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000601",
+   "estado_anterior": "pendiente",
+   "estado_nuevo": "asignada",
+   "evento": "asignar",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000501",
+   "ocurrido_en": "2026-12-08T15:00:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000602",
+   "estado_anterior": "pendiente",
+   "estado_nuevo": "asignada",
+   "evento": "asignar",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000501",
+   "ocurrido_en": "2026-12-08T15:05:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000602",
+   "estado_anterior": "asignada",
+   "estado_nuevo": "en_camino",
+   "evento": "iniciar_viaje",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000503",
+   "ocurrido_en": "2026-12-10T11:55:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000602",
+   "estado_anterior": "en_camino",
+   "estado_nuevo": "en_ejecucion",
+   "evento": "iniciar_trabajo",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000503",
+   "ocurrido_en": "2026-12-10T12:15:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000603",
+   "estado_anterior": "pendiente",
+   "estado_nuevo": "asignada",
+   "evento": "asignar",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000501",
+   "ocurrido_en": "2026-12-07T13:00:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000603",
+   "estado_anterior": "asignada",
+   "estado_nuevo": "en_camino",
+   "evento": "iniciar_viaje",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000502",
+   "ocurrido_en": "2026-12-09T18:50:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000603",
+   "estado_anterior": "en_camino",
+   "estado_nuevo": "en_ejecucion",
+   "evento": "iniciar_trabajo",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000502",
+   "ocurrido_en": "2026-12-09T19:20:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000603",
+   "estado_anterior": "en_ejecucion",
+   "estado_nuevo": "pendiente_conformidad",
+   "evento": "completar_trabajo",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000502",
+   "ocurrido_en": "2026-12-09T20:30:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000603",
+   "estado_anterior": "pendiente_conformidad",
+   "estado_nuevo": "finalizada",
+   "evento": "finalizar",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000501",
+   "ocurrido_en": "2026-12-09T20:40:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "estado_anterior": "pendiente",
+   "estado_nuevo": "asignada",
+   "evento": "asignar",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000501",
+   "ocurrido_en": "2026-12-08T16:00:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "estado_anterior": "asignada",
+   "estado_nuevo": "en_camino",
+   "evento": "iniciar_viaje",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000503",
+   "ocurrido_en": "2026-12-09T13:40:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "estado_anterior": "en_camino",
+   "estado_nuevo": "en_ejecucion",
+   "evento": "iniciar_trabajo",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000503",
+   "ocurrido_en": "2026-12-09T14:05:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "estado_anterior": "en_ejecucion",
+   "estado_nuevo": "reprogramada",
+   "evento": "reprogramar",
+   "motivo": "Falta repuesto: sello mecánico de la bomba. Se pidió al proveedor.",
+   "actor_id": "00000000-0000-0000-0000-000000000501",
+   "ocurrido_en": "2026-12-09T15:00:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "estado_anterior": "reprogramada",
+   "estado_nuevo": "asignada",
+   "evento": "confirmar_agenda",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000501",
+   "ocurrido_en": "2026-12-09T21:30:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "estado_anterior": "asignada",
+   "estado_nuevo": "en_camino",
+   "evento": "iniciar_viaje",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000503",
+   "ocurrido_en": "2026-12-10T18:40:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "estado_anterior": "en_camino",
+   "estado_nuevo": "en_ejecucion",
+   "evento": "iniciar_trabajo",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000503",
+   "ocurrido_en": "2026-12-10T19:05:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "estado_anterior": "en_ejecucion",
+   "estado_nuevo": "pendiente_conformidad",
+   "evento": "completar_trabajo",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000503",
+   "ocurrido_en": "2026-12-10T20:20:00Z"
+  },
+  {
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "estado_anterior": "pendiente_conformidad",
+   "estado_nuevo": "finalizada",
+   "evento": "finalizar",
+   "motivo": null,
+   "actor_id": "00000000-0000-0000-0000-000000000501",
+   "ocurrido_en": "2026-12-10T20:35:00Z"
+  }
+ ],
+ "ejecuciones": [
+  {
+   "id": "00000000-0000-0000-0000-000000000901",
+   "ot_id": "00000000-0000-0000-0000-000000000602",
+   "tecnico_id": "00000000-0000-0000-0000-000000000503",
+   "numero_ejecucion": 1,
+   "iniciada_en": "2026-12-10T12:15:00Z",
+   "cerrada_en": null,
+   "notas": "Se revisó nivel de aceite y batería.",
+   "observaciones": "Planta arranca sin novedad.",
+   "mediciones": [
+    {
+     "nombre": "Voltaje de salida",
+     "valor": "220",
+     "unidad": "V"
+    }
+   ],
+   "checklist": [
+    {
+     "item_id": "item_1",
+     "etiqueta": "Inspección visual sin novedades",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_2",
+     "etiqueta": "Registrar horómetro",
+     "tipo": "numero",
+     "resultado": "1250",
+     "valor": 1250,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_3",
+     "etiqueta": "Confirmar ausencia de fugas",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_4",
+     "etiqueta": "Anotar recomendaciones",
+     "tipo": "texto",
+     "resultado": "Cambiar filtro en próximo servicio",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    }
+   ],
+   "evidencias": [],
+   "conformidad": null
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000902",
+   "ot_id": "00000000-0000-0000-0000-000000000603",
+   "tecnico_id": "00000000-0000-0000-0000-000000000502",
+   "numero_ejecucion": 1,
+   "iniciada_en": "2026-12-09T19:20:00Z",
+   "cerrada_en": "2026-12-09T20:30:00Z",
+   "notas": "Se ajustó guía de puerta y se lubricó mecanismo.",
+   "observaciones": "Cliente reporta funcionamiento normal.",
+   "mediciones": [
+    {
+     "nombre": "Holgura de puerta",
+     "valor": "2",
+     "unidad": "mm"
+    }
+   ],
+   "checklist": [
+    {
+     "item_id": "item_1",
+     "etiqueta": "Verificar estado general del equipo",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_2",
+     "etiqueta": "Revisar conexiones y cableado",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_3",
+     "etiqueta": "Medir voltaje de operación",
+     "tipo": "numero",
+     "resultado": "219",
+     "valor": 219,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_4",
+     "etiqueta": "Probar funcionamiento tras intervención",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_5",
+     "etiqueta": "Limpiar y dejar área de trabajo",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    }
+   ],
+   "evidencias": [],
+   "conformidad": {
+    "id": "00000000-0000-0000-0000-000000000a01",
+    "firmante_nombre": "Lucía Pardo",
+    "firmante_cargo": "Jefa de operaciones",
+    "resultado": "conforme_con_observaciones",
+    "comentario": "Se recomienda revisar la puerta cada 6 meses.",
+    "firma_url": "firmas/demo/OT-2026-0009.png",
+    "registrada_en": "2026-12-09T20:35:00Z"
+   }
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000910",
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "tecnico_id": "00000000-0000-0000-0000-000000000503",
+   "numero_ejecucion": 1,
+   "iniciada_en": "2026-12-09T14:05:00Z",
+   "cerrada_en": "2026-12-09T15:00:00Z",
+   "notas": "Sello mecánico dañado: fuga en el eje. Falta el repuesto; se pidió al proveedor.",
+   "observaciones": "La bomba queda fuera de servicio hasta el cambio.",
+   "mediciones": [
+    {
+     "nombre": "Presión de descarga",
+     "valor": "3.1",
+     "unidad": "bar"
+    }
+   ],
+   "checklist": [
+    {
+     "item_id": "item_1",
+     "etiqueta": "Verificar estado general del equipo",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_2",
+     "etiqueta": "Revisar conexiones y cableado",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_3",
+     "etiqueta": "Medir voltaje de operación",
+     "tipo": "numero",
+     "resultado": "221",
+     "valor": 221,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_4",
+     "etiqueta": "Probar funcionamiento tras intervención",
+     "tipo": "booleano",
+     "resultado": null,
+     "valor": null,
+     "observacion": null,
+     "completado": false
+    },
+    {
+     "item_id": "item_5",
+     "etiqueta": "Limpiar y dejar área de trabajo",
+     "tipo": "booleano",
+     "resultado": null,
+     "valor": null,
+     "observacion": null,
+     "completado": false
+    }
+   ],
+   "evidencias": [
+    {
+     "id": "00000000-0000-0000-0000-00000000c101",
+     "ejecucion_id": "00000000-0000-0000-0000-000000000910",
+     "storage_path": "evidencias/demo/OT-2026-0010/0-1.jpg",
+     "mime_type": "image/jpeg",
+     "ancho": 1600,
+     "alto": 1200,
+     "bytes": 412000,
+     "capturada_en": "2026-12-09T14:20:00Z",
+     "subida_en": "2026-12-09T14:21:00Z"
+    }
+   ],
+   "conformidad": null
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000911",
+   "ot_id": "00000000-0000-0000-0000-000000000610",
+   "tecnico_id": "00000000-0000-0000-0000-000000000503",
+   "numero_ejecucion": 2,
+   "iniciada_en": "2026-12-10T19:05:00Z",
+   "cerrada_en": "2026-12-10T20:20:00Z",
+   "notas": "Se cambió el sello mecánico. Presión estable después de 30 minutos de prueba.",
+   "observaciones": "Cliente informado del trabajo.",
+   "mediciones": [
+    {
+     "nombre": "Presión de descarga",
+     "valor": "6.2",
+     "unidad": "bar"
+    }
+   ],
+   "checklist": [
+    {
+     "item_id": "item_1",
+     "etiqueta": "Verificar estado general del equipo",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_2",
+     "etiqueta": "Revisar conexiones y cableado",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_3",
+     "etiqueta": "Medir voltaje de operación",
+     "tipo": "numero",
+     "resultado": "220",
+     "valor": 220,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_4",
+     "etiqueta": "Probar funcionamiento tras intervención",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    },
+    {
+     "item_id": "item_5",
+     "etiqueta": "Limpiar y dejar área de trabajo",
+     "tipo": "booleano",
+     "resultado": "si",
+     "valor": null,
+     "observacion": null,
+     "completado": true
+    }
+   ],
+   "evidencias": [
+    {
+     "id": "00000000-0000-0000-0000-00000000c111",
+     "ejecucion_id": "00000000-0000-0000-0000-000000000911",
+     "storage_path": "evidencias/demo/OT-2026-0010/1-1.jpg",
+     "mime_type": "image/jpeg",
+     "ancho": 1600,
+     "alto": 1200,
+     "bytes": 412000,
+     "capturada_en": "2026-12-10T19:10:00Z",
+     "subida_en": "2026-12-10T19:11:00Z"
+    },
+    {
+     "id": "00000000-0000-0000-0000-00000000c112",
+     "ejecucion_id": "00000000-0000-0000-0000-000000000911",
+     "storage_path": "evidencias/demo/OT-2026-0010/1-2.jpg",
+     "mime_type": "image/jpeg",
+     "ancho": 1600,
+     "alto": 1200,
+     "bytes": 412000,
+     "capturada_en": "2026-12-10T20:10:00Z",
+     "subida_en": "2026-12-10T20:11:00Z"
+    }
+   ],
+   "conformidad": {
+    "id": "00000000-0000-0000-0000-000000000a10",
+    "firmante_nombre": "Lucía Pardo",
+    "firmante_cargo": "Jefa de operaciones",
+    "resultado": "conforme",
+    "comentario": null,
+    "firma_url": "firmas/demo/OT-2026-0010.png",
+    "registrada_en": "2026-12-10T20:15:00Z"
+   }
+  }
+ ]
+}
