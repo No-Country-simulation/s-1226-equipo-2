@@ -14,7 +14,7 @@
 - [ ] 2.4 (Opcional pero recomendado) Añadir un endpoint mock de ejemplo alineado a contrato para validar el patrón (ej. listado mínimo) — documentar decisión
 
 ## 3. Validación (pendiente)
-- [ ] 3.1 Verificar `GET /api/v1/health` en local
-- [ ] 3.2 Verificar que con `API_MODE=mock` el adaptador lee seed correctamente
-- [ ] 3.3 Verificar `npm run lint`, `npm run typecheck`, `npm test`
-- [ ] 3.4 Ejecutar `openspec validate feat-foundations --strict`
+- [x] 3.1 Verificar `GET /api/v1/health` en local
+- [x] 3.2 Verificar que con `API_MODE=mock` el adaptador lee seed correctamente
+- [x] 3.3 Verificar `npm run lint`, `npm run typecheck`, `npm test`
+- [x] 3.4 Ejecutar `openspec validate feat-foundations --strict`
