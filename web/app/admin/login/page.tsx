@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getSessionPerfil, getHomePathForRol } from "@/lib/auth/session";
-import { LoginForm } from "@/app/_components/login-form";
+import { AdminTopBar, LoginForm } from "@/app/_components/login-form";
 
 async function AdminLoginGate() {
   const perfil = await getSessionPerfil();
@@ -11,20 +11,23 @@ async function AdminLoginGate() {
 
   return (
     <LoginForm
-      title="Ingreso administrador"
-      subtitle="Accede para gestionar órdenes y seguimiento."
+      title="Iniciar sesión"
+      subtitle="Gestiona órdenes, técnicos y seguimiento operativo."
       expectedRole="admin"
       alternateHref="/login"
       alternateLabel="Soy técnico"
+      emailPlaceholder="admin@empresa.com"
+      brand="admin"
     />
   );
 }
 
 export default function AdminLoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-ff-bg p-4">
-      <div className="w-full max-w-md">
-        <Suspense fallback={<div className="p-6 text-sm text-ff-text-muted">Cargando...</div>}>
+    <main className="flex min-h-screen flex-col bg-ff-bg">
+      <AdminTopBar />
+      <div className="flex flex-1 items-center justify-center px-6 py-10">
+        <Suspense fallback={<div className="p-6 font-ff-sans text-sm text-ff-text-muted">Cargando...</div>}>
           <AdminLoginGate />
         </Suspense>
       </div>

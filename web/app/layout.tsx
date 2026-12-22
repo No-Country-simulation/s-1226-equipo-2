@@ -1,5 +1,19 @@
 import type { Metadata } from "next";
+import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-ff-sans",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-ff-data",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "FieldFlow — Demo",
@@ -8,8 +22,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es">
-      <body className="min-h-screen bg-ff-bg text-ff-text antialiased">
+    <html lang="es" className={`${dmSans.variable} ${ibmPlexMono.variable}`}>
+      <body className="min-h-screen bg-ff-bg font-ff-sans text-ff-text antialiased">
         {children}
       </body>
     </html>

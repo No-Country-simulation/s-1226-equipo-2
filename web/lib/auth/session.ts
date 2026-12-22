@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import type { NextResponse } from "next/server";
 
 export const SESSION_COOKIE_NAME = "fieldflow_session";
@@ -122,6 +123,8 @@ export function sessionCookieOptions() {
 }
 
 export async function getSession(): Promise<SessionPayload | null> {
+  // Fuerza contexto de request antes de usar Date.now() (cacheComponents).
+  await connection();
   const store = await cookieStore();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
   return decodeSession(token);
