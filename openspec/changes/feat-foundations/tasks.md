@@ -7,14 +7,14 @@
 - [x] 1.4 Configurar `.env.example` / documentación de env vars (`API_MODE`, `API_BASE_URL`, `FF_SESSION_SECRET`)
 - [x] 1.5 Verificar `npm run typecheck`, `npm run lint` y `npm run build`
 
-## 2. API `/api/v1` mínima (pendiente)
-- [ ] 2.1 Implementar `GET /api/v1/health` (respuesta OK)
-- [ ] 2.2 Implementar adaptador `mock` que lea `contract/seed.json` (definir estrategia de carga de archivo)
-- [ ] 2.3 Implementar switch `API_MODE=mock|remote` (si `remote` no está listo, responder error claro o no exponer rutas aún)
+## 2. API `/api/v1` mínima 
+- [x] 2.1 Implementar `GET /api/v1/health` (respuesta OK)
+- [x] 2.2 Implementar adaptador `mock` que lea `contract/seed.json` (definir estrategia de carga de archivo)
+- [x] 2.3 Implementar switch `API_MODE=mock|remote` (si `remote` no está listo, responder error claro o no exponer rutas aún)
 - [ ] 2.4 (Opcional pero recomendado) Añadir un endpoint mock de ejemplo alineado a contrato para validar el patrón (ej. listado mínimo) — documentar decisión
 
 ## 3. Validación (pendiente)
-- [ ] 3.1 Verificar `GET /api/v1/health` en local
-- [ ] 3.2 Verificar que con `API_MODE=mock` el adaptador lee seed correctamente
-- [ ] 3.3 Verificar `npm run lint`, `npm run typecheck`, `npm test`
-- [ ] 3.4 Ejecutar `openspec validate feat-foundations --strict`
+- [x] 3.1 Verificar `GET /api/v1/health` en local
+- [x] 3.2 Verificar que con `API_MODE=mock` el adaptador lee seed correctamente
+- [x] 3.3 Verificar `npm run lint`, `npm run typecheck`, `npm test`
+- [x] 3.4 Ejecutar `openspec validate feat-foundations --strict`
