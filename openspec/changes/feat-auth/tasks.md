@@ -1,17 +1,17 @@
 # Tasks: feat-auth
 
 ## 1. Setup & config
-- [ ] 1.1 Documentar variables de entorno de sesión (`FF_SESSION_SECRET`) en `web/README.md`
-- [ ] 1.2 Implementar helper de firma/lectura de cookie httpOnly con `next/headers`
+- [x] 1.1 Documentar variables de entorno de sesión (`FF_SESSION_SECRET`) en `web/README.md`
+- [x] 1.2 Implementar helper de firma/lectura de cookie httpOnly con `next/headers`
 
 ## 2. Implementación
-- [ ] 2.1 Implementar `/auth/login` validando credenciales del seed y devolviendo el perfil con rol
-- [ ] 2.2 Implementar `/auth/logout` y `/auth/me`
-- [ ] 2.3 Implementar pantallas T1 (técnico) y A1 (admin) con error inline y redirección por rol
-- [ ] 2.4 Implementar guardas en layouts `(tecnico)` y `(admin)`
+- [x] 2.1 Implementar `/auth/login` validando credenciales del seed y devolviendo el perfil con rol
+- [x] 2.2 Implementar `/auth/logout` y `/auth/me`
+- [x] 2.3 Implementar pantallas T1 (técnico) y A1 (admin) con error inline y redirección por rol
+- [x] 2.4 Implementar guardas en layouts `(tecnico)` y `(admin)`
 
 ## 3. Validación
-- [ ] 3.1 Probar login técnico y admin con usuarios demo del seed
-- [ ] 3.2 Verificar redirecciones y bloqueo cruzado de roles
-- [ ] 3.3 Verificar logout y comportamiento sin sesión
-- [ ] 3.4 Ejecutar `openspec validate feat-auth --strict`
+- [x] 3.1 Probar login técnico y admin con usuarios demo del seed
+- [x] 3.2 Verificar redirecciones y bloqueo cruzado de roles
+- [x] 3.3 Verificar logout y comportamiento sin sesión
+- [x] 3.4 Ejecutar `openspec validate feat-auth --strict`

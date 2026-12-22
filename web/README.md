@@ -36,7 +36,23 @@ Copiar `.env.example` a `.env.local` y ajustar:
 |---|---|---|
 | `API_MODE` | `mock` | `mock` lee `../contract/seed.json`; `remote` apunta al backend Java |
 | `API_BASE_URL` | `http://localhost:8080` | Base URL del backend Java cuando `API_MODE=remote` |
-| `FF_SESSION_SECRET` | — | Secreto para firmar la cookie de sesión de la demo |
+| `FF_SESSION_SECRET` | `cambiar-en-local` | Secreto para firmar la cookie httpOnly `fieldflow_session` en modo `mock` (la sesión se firma en la PWA). En `remote` la sesión la emite el backend Java. |
+
+> En `mock`, `FF_SESSION_SECRET` es obligatorio para crear la sesión de login.
+
+## Auth demo (modo mock)
+
+Usuarios de `contract/seed.json` (password: `FieldFlow123!`):
+
+- Admin: `admin@fieldflow.demo` → `/admin/login` (redirige a `/admin`)
+- Técnico: `carlos.tecnico@fieldflow.demo` → `/login` (redirige a `/tecnico`)
+- Técnico: `andrea.tecnico@fieldflow.demo` → `/login`
+
+Flujo:
+1. Configura `.env.local` con `API_MODE=mock` y un `FF_SESSION_SECRET`.
+2. `npm run dev` y abre `http://localhost:3000/login` (técnico) o `http://localhost:3000/admin/login` (admin).
+3. Al iniciar sesión se crea la cookie httpOnly `fieldflow_session` (sin tokens en `localStorage`).
+4. `POST /api/v1/auth/logout` (o botón "Cerrar sesión") invalida la cookie.
 
 ## Estructura
 
