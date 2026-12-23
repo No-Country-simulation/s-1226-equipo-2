@@ -1,0 +1,35 @@
+meta {
+  name: 03 Login admin
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{adminEmail}}",
+    "password": "{{password}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  test("rol admin", function () {
+    expect(res.body.perfil.rol).to.equal("admin");
+  });
+  test("expires_at presente", function () {
+    expect(res.body).to.have.property("expires_at");
+  });
+  test("cookie fieldflow_session", function () {
+    const c = res.headers["set-cookie"] || res.headers["Set-Cookie"] || "";
+    expect(String(c)).to.contain("fieldflow_session");
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: 02 Ots sin sesion
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/ots
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+}
+
+script:post-response {
+  test("401 ots sin sesion", function () {
+    expect(res.body.codigo).to.equal("no_autorizado");
+  });
+}

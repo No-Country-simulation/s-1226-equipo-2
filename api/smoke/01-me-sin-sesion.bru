@@ -1,0 +1,21 @@
+meta {
+  name: 01 Me sin sesion
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+}
+
+script:post-response {
+  test("401 sin sesion", function () {
+    expect(res.body.codigo).to.equal("no_autorizado");
+  });
+}

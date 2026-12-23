@@ -1,0 +1,22 @@
+meta {
+  name: 04 Me con sesion admin
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  test("perfil admin", function () {
+    expect(res.body.rol).to.equal("admin");
+    expect(res.body.nombre).to.equal("Diana Admin");
+  });
+}

@@ -1,0 +1,28 @@
+meta {
+  name: 08 Login tecnico
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{tecnicoEmail}}",
+    "password": "{{password}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  test("rol tecnico", function () {
+    expect(res.body.perfil.rol).to.equal("tecnico");
+  });
+}
