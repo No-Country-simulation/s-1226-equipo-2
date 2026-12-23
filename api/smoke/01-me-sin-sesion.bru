@@ -10,12 +10,9 @@ get {
   auth: none
 }
 
-assert {
-  res.status: eq 401
-}
-
 script:post-response {
   test("401 sin sesion", function () {
+    expect(res.status).to.equal(401);
     expect(res.body.codigo).to.equal("no_autorizado");
   });
 }

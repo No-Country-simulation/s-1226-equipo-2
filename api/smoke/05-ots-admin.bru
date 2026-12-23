@@ -10,10 +10,6 @@ get {
   auth: none
 }
 
-assert {
-  res.status: eq 404
-}
-
 script:post-response {
   test("admin pasa autorizacion (404 endpoint no existe aun)", function () {
     expect(res.status).to.equal(404);

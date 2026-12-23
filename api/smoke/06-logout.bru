@@ -10,6 +10,8 @@ post {
   auth: none
 }
 
-assert {
-  res.status: eq 204
+script:post-response {
+  test("logout 204", function () {
+    expect(res.status).to.equal(204);
+  });
 }

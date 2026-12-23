@@ -10,6 +10,10 @@ post {
   auth: none
 }
 
+headers {
+  Content-Type: application/json
+}
+
 body:json {
   {
     "email": "{{tecnicoEmail}}",
@@ -17,12 +21,9 @@ body:json {
   }
 }
 
-assert {
-  res.status: eq 200
-}
-
 script:post-response {
-  test("rol tecnico", function () {
+  test("login tecnico ok", function () {
+    expect(res.status).to.equal(200);
     expect(res.body.perfil.rol).to.equal("tecnico");
   });
 }

@@ -10,12 +10,9 @@ get {
   auth: none
 }
 
-assert {
-  res.status: eq 403
-}
-
 script:post-response {
   test("tecnico prohibido en /ots", function () {
+    expect(res.status).to.equal(403);
     expect(res.body.codigo).to.equal("prohibido");
   });
 }

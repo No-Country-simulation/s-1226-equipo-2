@@ -10,6 +10,10 @@ post {
   auth: none
 }
 
+headers {
+  Content-Type: application/json
+}
+
 body:json {
   {
     "email": "{{adminEmail}}",
@@ -17,15 +21,10 @@ body:json {
   }
 }
 
-assert {
-  res.status: eq 200
-}
-
 script:post-response {
-  test("rol admin", function () {
+  test("login admin ok", function () {
+    expect(res.status).to.equal(200);
     expect(res.body.perfil.rol).to.equal("admin");
-  });
-  test("expires_at presente", function () {
     expect(res.body).to.have.property("expires_at");
   });
   test("cookie fieldflow_session", function () {
