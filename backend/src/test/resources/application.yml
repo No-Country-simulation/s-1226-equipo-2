@@ -9,3 +9,16 @@ spring:
       ddl-auto: create-drop
   flyway:
     enabled: false
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  session:
+    jdbc:
+      initialize-schema: always
+
+server:
+  servlet:
+    session:
+      cookie:
+        name: fieldflow_session
+        http-only: true
+        same-site: Lax
