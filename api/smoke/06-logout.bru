@@ -1,0 +1,17 @@
+meta {
+  name: 06 Logout
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/auth/logout
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("logout 204", function () {
+    expect(res.status).to.equal(204);
+  });
+}

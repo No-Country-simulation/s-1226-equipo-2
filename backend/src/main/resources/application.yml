@@ -1,0 +1,42 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: ${SESSION_TIMEOUT:12h}
+      cookie:
+        name: fieldflow_session
+        http-only: true
+        same-site: Lax
+        secure: ${SESSION_COOKIE_SECURE:false}
+        max-age: ${SESSION_COOKIE_MAX_AGE:43200}
+
+spring:
+  application:
+    name: fieldflow-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fieldflow}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    deserialization:
+      fail-on-unknown-properties: false
+  session:
+    jdbc:
+      initialize-schema: never
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.fieldflow.backend: DEBUG

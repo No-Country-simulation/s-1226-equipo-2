@@ -1,0 +1,18 @@
+meta {
+  name: 09 Ots tecnico 403
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/ots
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("tecnico prohibido en /ots", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body.codigo).to.equal("prohibido");
+  });
+}

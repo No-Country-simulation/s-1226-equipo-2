@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:fieldflow;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  session:
+    jdbc:
+      initialize-schema: always
+
+server:
+  servlet:
+    session:
+      cookie:
+        name: fieldflow_session
+        http-only: true
+        same-site: Lax
