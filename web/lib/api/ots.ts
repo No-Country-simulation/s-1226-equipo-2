@@ -40,6 +40,13 @@ export type OtCrearInput = {
   tecnico_id?: string;
 };
 
+export type OtDetalle = OtListItem & {
+  duracion_min: number;
+  ventana_inicio: string;
+  ventana_fin: string;
+  asignacion: { tecnico_id: string; tecnico_nombre: string; ventana_inicio: string; ventana_fin: string } | null;
+};
+
 type StoredOt = {
   id: string;
   codigo: string;
@@ -55,9 +62,21 @@ type StoredOt = {
   hora_fin: string;
   duracion_min: number;
   tecnico_id: string | null;
+  ventana_inicio: string;
+  ventana_fin: string;
+};
+
+type StoredAsignacion = {
+  ot_id: string;
+  tecnico_id: string;
+  ventana_inicio: string;
+  ventana_fin: string;
+  activa: boolean;
 };
 
 const createdOts: StoredOt[] = [];
+const createdAsignaciones: StoredAsignacion[] = [];
+const estadoOverrides = new Map<string, string>();
 let createdSeq = 100;
 
 function asString(value: unknown): string {
@@ -92,6 +111,12 @@ function isoToTime(iso: string): string {
   return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
 }
 
+function toIsoFromSeed(fecha: string, hora: string): string {
+  const day = resolveFecha(fecha);
+  // Interpret as UTC for deterministic demo behavior.
+  return `${day}T${hora}:00.000Z`;
+}
+
 function maps(seed: ReturnType<typeof loadSeedData>) {
   const clientes = new Map(seed.clientes.map((c) => [asString(c.id), asString(c.nombre)]));
   const sedes = new Map(seed.sedes.map((s) => [asString(s.id), asString(s.nombre)]));
@@ -104,43 +129,52 @@ function maps(seed: ReturnType<typeof loadSeedData>) {
   return { clientes, sedes, equipos, tipos, usuarios };
 }
 
-export function listOtsMock(): OtListItem[] {
-  const seed = loadSeedData();
-  const { clientes, sedes, equipos, tipos, usuarios } = maps(seed);
-
+function getOwnerByOt(seed: ReturnType<typeof loadSeedData>): Map<string, string> {
   const ownerByOt = new Map<string, string>();
   for (const a of seed.asignaciones) {
     if (a.activa === true && a.es_dueno === true) {
       ownerByOt.set(asString(a.ot_id), asString(a.tecnico_id));
     }
   }
-  for (const ot of createdOts) {
-    if (ot.tecnico_id) ownerByOt.set(ot.id, ot.tecnico_id);
+  for (const a of createdAsignaciones) {
+    if (a.activa) ownerByOt.set(a.ot_id, a.tecnico_id);
   }
+  for (const ot of createdOts) {
+    if (ot.tecnico_id && !ownerByOt.has(ot.id)) ownerByOt.set(ot.id, ot.tecnico_id);
+  }
+  return ownerByOt;
+}
 
-  const seedItems: OtListItem[] = seed.ordenes_trabajo.map((ot) => {
-    const tecnicoId = ownerByOt.get(asString(ot.id));
-    return {
-      id: asString(ot.id),
-      codigo: asString(ot.codigo),
-      estado: asString(ot.estado),
-      prioridad: asString(ot.prioridad),
-      descripcion: asString(ot.descripcion),
-      fecha: resolveFecha(asString(ot.fecha)),
-      hora_inicio: asString(ot.hora_inicio),
-      hora_fin: asString(ot.hora_fin),
-      cliente_nombre: clientes.get(asString(ot.cliente_id)) ?? "—",
-      sede_nombre: sedes.get(asString(ot.sede_id)) ?? "—",
-      equipo_nombre: equipos.get(asString(ot.equipo_id)) ?? "—",
-      tipo_servicio_nombre: tipos.get(asString(ot.tipo_servicio_id)) ?? "—",
-      tecnico_nombre: tecnicoId ? (usuarios.get(tecnicoId) ?? null) : null,
-    };
-  });
+function seedOtToListItem(ot: Record<string, unknown>, seed: ReturnType<typeof loadSeedData>, ownerByOt: Map<string, string>): OtListItem {
+  const { clientes, sedes, equipos, tipos, usuarios } = maps(seed);
+  const id = asString(ot.id);
+  const tecnicoId = ownerByOt.get(id);
+  const estado = estadoOverrides.get(id) ?? asString(ot.estado);
+  return {
+    id,
+    codigo: asString(ot.codigo),
+    estado,
+    prioridad: asString(ot.prioridad),
+    descripcion: asString(ot.descripcion),
+    fecha: resolveFecha(asString(ot.fecha)),
+    hora_inicio: asString(ot.hora_inicio),
+    hora_fin: asString(ot.hora_fin),
+    cliente_nombre: clientes.get(asString(ot.cliente_id)) ?? "—",
+    sede_nombre: sedes.get(asString(ot.sede_id)) ?? "—",
+    equipo_nombre: equipos.get(asString(ot.equipo_id)) ?? "—",
+    tipo_servicio_nombre: tipos.get(asString(ot.tipo_servicio_id)) ?? "—",
+    tecnico_nombre: tecnicoId ? (usuarios.get(tecnicoId) ?? null) : null,
+  };
+}
 
-  const createdItems: OtListItem[] = createdOts.map((ot) => ({
+function createdOtToListItem(ot: StoredOt, seed: ReturnType<typeof loadSeedData>, ownerByOt: Map<string, string>): OtListItem {
+  const { clientes, sedes, equipos, tipos, usuarios } = maps(seed);
+  const tecnicoId = ownerByOt.get(ot.id) ?? ot.tecnico_id ?? undefined;
+  const estado = estadoOverrides.get(ot.id) ?? ot.estado;
+  return {
     id: ot.id,
     codigo: ot.codigo,
-    estado: ot.estado,
+    estado,
     prioridad: ot.prioridad,
     descripcion: ot.descripcion ?? "",
     fecha: ot.fecha,
@@ -150,14 +184,71 @@ export function listOtsMock(): OtListItem[] {
     sede_nombre: sedes.get(ot.sede_id) ?? "—",
     equipo_nombre: equipos.get(ot.equipo_id) ?? "—",
     tipo_servicio_nombre: tipos.get(ot.tipo_servicio_id) ?? "—",
-    tecnico_nombre: ot.tecnico_id ? (usuarios.get(ot.tecnico_id) ?? null) : null,
-  }));
+    tecnico_nombre: tecnicoId ? (usuarios.get(tecnicoId) ?? null) : null,
+  };
+}
 
+export function listOtsMock(): OtListItem[] {
+  const seed = loadSeedData();
+  const ownerByOt = getOwnerByOt(seed);
+  const seedItems = seed.ordenes_trabajo.map((ot) => seedOtToListItem(ot, seed, ownerByOt));
+  const createdItems = createdOts.map((ot) => createdOtToListItem(ot, seed, ownerByOt));
   return [...createdItems, ...seedItems].sort((a, b) => {
     const byDate = b.fecha.localeCompare(a.fecha);
     if (byDate !== 0) return byDate;
     return a.hora_inicio.localeCompare(b.hora_inicio);
   });
+}
+
+export function getOtDetalleMock(id: string): OtDetalle | null {
+  const seed = loadSeedData();
+  const ownerByOt = getOwnerByOt(seed);
+  const { usuarios } = maps(seed);
+
+  const created = createdOts.find((o) => o.id === id);
+  if (created) {
+    const base = createdOtToListItem(created, seed, ownerByOt);
+    const tecnicoId = ownerByOt.get(id) ?? created.tecnico_id;
+    const asig = createdAsignaciones.find((a) => a.ot_id === id && a.activa) ?? (tecnicoId ? {
+      ot_id: id,
+      tecnico_id: tecnicoId,
+      ventana_inicio: created.ventana_inicio,
+      ventana_fin: created.ventana_fin,
+      activa: true,
+    } : null);
+    return {
+      ...base,
+      duracion_min: created.duracion_min,
+      ventana_inicio: created.ventana_inicio,
+      ventana_fin: created.ventana_fin,
+      asignacion: asig ? {
+        tecnico_id: asig.tecnico_id,
+        tecnico_nombre: usuarios.get(asig.tecnico_id) ?? "—",
+        ventana_inicio: asig.ventana_inicio,
+        ventana_fin: asig.ventana_fin,
+      } : null,
+    };
+  }
+
+  const ot = seed.ordenes_trabajo.find((o) => asString(o.id) === id);
+  if (!ot) return null;
+  const base = seedOtToListItem(ot, seed, ownerByOt);
+  const tecnicoId = ownerByOt.get(id);
+  const ventana_inicio = toIsoFromSeed(asString(ot.fecha), asString(ot.hora_inicio));
+  const ventana_fin = toIsoFromSeed(asString(ot.fecha), asString(ot.hora_fin));
+  const asig = createdAsignaciones.find((a) => a.ot_id === id && a.activa);
+  return {
+    ...base,
+    duracion_min: asNumber(ot.duracion_min, 60),
+    ventana_inicio: asig?.ventana_inicio ?? ventana_inicio,
+    ventana_fin: asig?.ventana_fin ?? ventana_fin,
+    asignacion: tecnicoId ? {
+      tecnico_id: tecnicoId,
+      tecnico_nombre: usuarios.get(tecnicoId) ?? "—",
+      ventana_inicio: asig?.ventana_inicio ?? ventana_inicio,
+      ventana_fin: asig?.ventana_fin ?? ventana_fin,
+    } : null,
+  };
 }
 
 export function getCatalogosMock(): CatalogosOT {
@@ -263,9 +354,162 @@ export function createOtMock(input: OtCrearInput): { ok: true; ot: StoredOt } | 
     hora_fin: isoToTime(input.ventana_fin),
     duracion_min: dur,
     tecnico_id: tecnicoId,
+    ventana_inicio: input.ventana_inicio,
+    ventana_fin: input.ventana_fin,
   };
   createdOts.push(ot);
+  if (tecnicoId) {
+    createdAsignaciones.push({
+      ot_id: id,
+      tecnico_id: tecnicoId,
+      ventana_inicio: input.ventana_inicio,
+      ventana_fin: input.ventana_fin,
+      activa: true,
+    });
+  }
   return { ok: true, ot };
+}
+
+function windowsOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string): boolean {
+  const aS = new Date(aStart).getTime();
+  const aE = new Date(aEnd).getTime();
+  const bS = new Date(bStart).getTime();
+  const bE = new Date(bEnd).getTime();
+  if ([aS, aE, bS, bE].some(Number.isNaN)) return false;
+  return aS < bE && bS < aE;
+}
+
+function getActiveWindowForOt(seed: ReturnType<typeof loadSeedData>, otId: string): { inicio: string; fin: string } | null {
+  const created = createdOts.find((o) => o.id === otId);
+  if (created) return { inicio: created.ventana_inicio, fin: created.ventana_fin };
+  const ot = seed.ordenes_trabajo.find((o) => asString(o.id) === otId);
+  if (!ot) return null;
+  return {
+    inicio: toIsoFromSeed(asString(ot.fecha), asString(ot.hora_inicio)),
+    fin: toIsoFromSeed(asString(ot.fecha), asString(ot.hora_fin)),
+  };
+}
+
+export type TransicionarInput = {
+  evento: string;
+  estado_esperado: string;
+  motivo?: string | null;
+  payload?: {
+    tecnico_id?: string;
+    ventana_inicio?: string;
+    ventana_fin?: string;
+  };
+};
+
+export function transicionarOtMock(
+  otId: string,
+  input: TransicionarInput
+): { ok: true; ot: OtDetalle } | { ok: false; status: number; error: string; message: string; estado_actual?: string } {
+  const seed = loadSeedData();
+  const detalle = getOtDetalleMock(otId);
+  if (!detalle) {
+    return { ok: false, status: 404, error: "no_encontrado", message: "OT no encontrada." };
+  }
+
+  if (!input.evento || !input.estado_esperado) {
+    return { ok: false, status: 400, error: "bad_request", message: "evento y estado_esperado son requeridos." };
+  }
+  if (input.estado_esperado !== detalle.estado) {
+    return {
+      ok: false,
+      status: 409,
+      error: "estado_conflicto",
+      message: `estado_esperado=${input.estado_esperado} no coincide con estado actual=${detalle.estado}`,
+      estado_actual: detalle.estado,
+    };
+  }
+
+  if (input.evento !== "asignar") {
+    // 2.2 only implements assignment flow; other transitions land in 3.2.
+    return { ok: false, status: 400, error: "transicion_no_implementada", message: `Evento '${input.evento}' no implementado en esta tarea.` };
+  }
+
+  const tecnicoId = input.payload?.tecnico_id;
+  const ventanaInicio = input.payload?.ventana_inicio;
+  const ventanaFin = input.payload?.ventana_fin;
+  if (!tecnicoId || !ventanaInicio || !ventanaFin) {
+    return { ok: false, status: 400, error: "bad_request", message: "Para asignar se requiere payload.tecnico_id, payload.ventana_inicio y payload.ventana_fin." };
+  }
+  const inicio = new Date(ventanaInicio);
+  const fin = new Date(ventanaFin);
+  if (Number.isNaN(inicio.getTime()) || Number.isNaN(fin.getTime()) || fin <= inicio) {
+    return { ok: false, status: 400, error: "bad_request", message: "Ventana inválida: ventana_fin debe ser posterior a ventana_inicio." };
+  }
+
+  const tecnico = seed.usuarios.find((u) => {
+    const p = (u.perfil ?? {}) as Record<string, unknown>;
+    return asString(p.id) === tecnicoId && p.rol === "tecnico";
+  });
+  if (!tecnico) {
+    return { ok: false, status: 400, error: "bad_request", message: "Técnico no válido." };
+  }
+
+  // Overlap validation: any other active OT assigned to same tecnico with overlapping window.
+  const ownerByOt = getOwnerByOt(seed);
+  const allOtIds = [
+    ...seed.ordenes_trabajo.map((o) => asString(o.id)),
+    ...createdOts.map((o) => o.id),
+  ];
+  for (const otherId of allOtIds) {
+    if (otherId === otId) continue;
+    const owner = ownerByOt.get(otherId);
+    if (owner !== tecnicoId) continue;
+    const otherEstado = estadoOverrides.get(otherId) ?? (
+      createdOts.find((o) => o.id === otherId)?.estado ?? asString(seed.ordenes_trabajo.find((o) => asString(o.id) === otherId)?.estado)
+    );
+    if (["cancelada", "finalizada"].includes(otherEstado)) continue;
+    const otherWindow = createdAsignaciones.find((a) => a.ot_id === otherId && a.activa)
+      ?? (() => {
+        const w = getActiveWindowForOt(seed, otherId);
+        return w ? { ventana_inicio: w.inicio, ventana_fin: w.fin } : null;
+      })();
+    if (!otherWindow) continue;
+    if (windowsOverlap(ventanaInicio, ventanaFin, otherWindow.ventana_inicio, otherWindow.ventana_fin)) {
+      return {
+        ok: false,
+        status: 409,
+        error: "agenda_conflicto",
+        message: "El técnico ya tiene una OT en esa ventana.",
+      };
+    }
+  }
+
+  // Apply assignment (mock). Deactivate previous active assignment for this OT.
+  for (const a of createdAsignaciones) {
+    if (a.ot_id === otId && a.activa) a.activa = false;
+  }
+  createdAsignaciones.push({ ot_id: otId, tecnico_id: tecnicoId, ventana_inicio: ventanaInicio, ventana_fin: ventanaFin, activa: true });
+
+  // Update state to asignada when assigning from pendiente/reprogramada/other allowed-by-contract states; keep simple.
+  if (detalle.estado === "pendiente" || detalle.estado === "reprogramada") {
+    estadoOverrides.set(otId, "asignada");
+  } else if (detalle.estado === "asignada") {
+    // reasignación/mover agenda-like effect not modeled here; keep asignada.
+    estadoOverrides.set(otId, "asignada");
+  } else {
+    return { ok: false, status: 400, error: "transicion_invalida", message: `No se puede asignar una OT en estado '${detalle.estado}'.` };
+  }
+
+  // If it was a created OT, keep its denormalized fields in sync.
+  const created = createdOts.find((o) => o.id === otId);
+  if (created) {
+    created.tecnico_id = tecnicoId;
+    created.ventana_inicio = ventanaInicio;
+    created.ventana_fin = ventanaFin;
+    created.fecha = isoToDate(ventanaInicio);
+    created.hora_inicio = isoToTime(ventanaInicio);
+    created.hora_fin = isoToTime(ventanaFin);
+    created.estado = estadoOverrides.get(otId) ?? created.estado;
+  }
+
+  const updated = getOtDetalleMock(otId);
+  if (!updated) return { ok: false, status: 404, error: "no_encontrado", message: "OT no encontrada." };
+  return { ok: true, ot: updated };
 }
 
 export function getOtsModeGuard(): { ok: true } | { ok: false; status: number; body: { error: string; message: string } } {

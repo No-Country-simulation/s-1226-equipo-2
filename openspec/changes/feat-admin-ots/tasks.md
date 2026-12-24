@@ -6,7 +6,7 @@
 
 ## 2. Crear y asignar
 - [x] 2.1 Formulario crear OT (campos del contrato)
-- [ ] 2.2 Flujo asignar técnico con validación de solapamiento y feedback
+- [x] 2.2 Flujo asignar técnico con validación de solapamiento y feedback
 
 ## 3. Detalle y acciones
 - [ ] 3.1 Vista detalle con evidencia, conformidad/firma, historial
