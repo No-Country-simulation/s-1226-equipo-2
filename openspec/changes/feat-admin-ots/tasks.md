@@ -1,8 +1,8 @@
 # Tasks: feat-admin-ots
 
 ## 1. UI base admin
-- [ ] 1.1 Layout/rutas admin protegidas
-- [ ] 1.2 Pantalla listado OTs (mínimo) + navegación a detalle
+- [x] 1.1 Layout/rutas admin protegidas
+- [x] 1.2 Pantalla listado OTs (mínimo) + navegación a detalle
 
 ## 2. Crear y asignar
 - [ ] 2.1 Formulario crear OT (campos del contrato)
