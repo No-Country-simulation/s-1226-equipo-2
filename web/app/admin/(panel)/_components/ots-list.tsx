@@ -2,7 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { getSessionPerfil } from "@/lib/auth/session";
-import { listOtsMock } from "@/lib/api/ots";
+import { getCatalogosMock, listOtsMock } from "@/lib/api/ots";
+import { CrearOtForm } from "./crear-ot-form";
+
+async function fetchOts() {
+  return listOtsMock();
+}
 
 const ESTADO_LABEL: Record<string, string> = {
   pendiente: "Pendiente",
@@ -44,7 +49,7 @@ export async function OtsList() {
   if (!perfil) redirect("/admin/login");
   if (perfil.rol !== "admin") redirect("/tecnico");
 
-  const items = listOtsMock();
+  const [items, catalogos] = await Promise.all([fetchOts(), Promise.resolve(getCatalogosMock())]);
 
   return (
     <section className="space-y-4">
@@ -60,6 +65,8 @@ export async function OtsList() {
           {items.length} OTs
         </span>
       </div>
+
+      <CrearOtForm catalogos={catalogos} />
 
       <div className="overflow-hidden rounded-xl border border-ff-border bg-ff-surface">
         <div className="overflow-x-auto">

@@ -5,7 +5,7 @@
 - [x] 1.2 Pantalla listado OTs (mínimo) + navegación a detalle
 
 ## 2. Crear y asignar
-- [ ] 2.1 Formulario crear OT (campos del contrato)
+- [x] 2.1 Formulario crear OT (campos del contrato)
 - [ ] 2.2 Flujo asignar técnico con validación de solapamiento y feedback
 
 ## 3. Detalle y acciones
