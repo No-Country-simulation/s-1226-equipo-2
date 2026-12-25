@@ -907,6 +907,90 @@ export function getEjecucionByOtMock(otId: string): EjecucionDetalle | null {
   };
 }
 
+export function simularAvanceTecnicoMock(
+  otId: string,
+  resultadoConformidad = "conforme"
+): { ok: true; ot: OtDetalle; ejecucion_id: string } | { ok: false; status: number; error: string; message: string } {
+  const seed = loadSeedData();
+  const detalle = getOtDetalleMock(otId);
+  if (!detalle) {
+    return { ok: false, status: 404, error: "no_encontrado", message: "OT no encontrada." };
+  }
+  if (detalle.estado !== "asignada") {
+    return { ok: false, status: 400, error: "transicion_invalida", message: `El avance técnico requiere estado 'asignada', actual '${detalle.estado}'.` };
+  }
+  const ownerByOt = getOwnerByOt(seed);
+  const tecnicoId = ownerByOt.get(otId);
+  if (!tecnicoId) {
+    return { ok: false, status: 400, error: "no_autorizado", message: "No hay técnico dueño asignado para simular el avance." };
+  }
+
+  const ahora = () => new Date().toISOString();
+  const registrar = (evento: string, desde: string, hacia: string) => {
+    estadoOverrides.set(otId, hacia);
+    createdHistorial.push({
+      ot_id: otId,
+      estado_anterior: desde,
+      estado_nuevo: hacia,
+      evento,
+      motivo: null,
+      actor_id: tecnicoId,
+      ocurrido_en: ahora(),
+    });
+  };
+
+  registrar("iniciar_viaje", "asignada", "en_camino");
+  registrar("iniciar_trabajo", "en_camino", "en_ejecucion");
+  crearEjecucionMock(seed, otId, tecnicoId);
+  const ultima = getUltimaEjecucionRaw(otId);
+  if (!ultima) {
+    return { ok: false, status: 400, error: "evidencia_incompleta", message: "No se pudo crear la ejecución." };
+  }
+  const eid = asString(ultima.id);
+  ultima.notas = "Avance técnico simulado: intervención completada.";
+  ultima.observaciones = "Equipo verificado y probado tras la intervención.";
+  ultima.mediciones = [{ nombre: "Voltaje de salida", valor: "220", unidad: "V" }];
+  ultima.checklist = (Array.isArray(ultima.checklist) ? ultima.checklist : []).map((raw) => {
+    const i = (raw ?? {}) as Record<string, unknown>;
+    return {
+      ...i,
+      resultado: asString(i.tipo) === "numero" ? "220" : "si",
+      valor: asString(i.tipo) === "numero" ? 220 : null,
+      observacion: null,
+      completado: true,
+    };
+  });
+  ultima.evidencias = [
+    {
+      id: `00000000-0000-0000-0000-${String(Date.now()).slice(-12).padStart(12, "0")}`,
+      url: "evidencias/demo/simulacion.png",
+      nombre_archivo: "evidencia-simulada.png",
+      mime_type: "image/png",
+      tamano_bytes: 1024,
+      capturada_en: ahora(),
+      creada_en: ahora(),
+    },
+  ];
+  registrar("completar_trabajo", "en_ejecucion", "pendiente_conformidad");
+  cerrarEjecucionAbierta(otId);
+  conformidadOverrides.set(eid, {
+    id: `00000000-0000-0000-0000-${String(Date.now() + 1).slice(-12).padStart(12, "0")}`,
+    firmante_nombre: "Lucía Pardo",
+    firmante_cargo: "Jefa de operaciones",
+    resultado: resultadoConformidad,
+    comentario: "Conforme con la intervención realizada.",
+    firma_url: "firmas/demo/simulacion.png",
+    registrada_en: ahora(),
+  });
+
+  const created = createdOts.find((o) => o.id === otId);
+  if (created) created.estado = "pendiente_conformidad";
+
+  const updated = getOtDetalleMock(otId);
+  if (!updated) return { ok: false, status: 404, error: "no_encontrado", message: "OT no encontrada." };
+  return { ok: true, ot: updated, ejecucion_id: eid };
+}
+
 export function getOtsModeGuard(): { ok: true } | { ok: false; status: number; body: { error: string; message: string } } {
   if (getApiMode() === "remote") {
     return {
