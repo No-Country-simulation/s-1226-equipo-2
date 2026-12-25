@@ -690,7 +690,10 @@ export function transicionarOtMock(
     deactivarAsignaciones(seed, otId);
     cerrarEjecucionAbierta(otId);
     const created = createdOts.find((o) => o.id === otId);
-    if (created) created.estado = regla.hacia;
+    if (created) {
+      created.tecnico_id = null;
+      created.estado = regla.hacia;
+    }
   } else if (evento === "rechazo_conformidad") {
     const ultima = getUltimaEjecucionRaw(otId);
     const eid = ultima ? asString(ultima.id) : "";
