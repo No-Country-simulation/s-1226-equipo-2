@@ -512,6 +512,156 @@ export function transicionarOtMock(
   return { ok: true, ot: updated };
 }
 
+export type HistorialItem = {
+  estado_anterior: string | null;
+  estado_nuevo: string;
+  evento: string;
+  motivo: string | null;
+  actor_nombre: string;
+  ocurrido_en: string;
+};
+
+export type EvidenciaItem = {
+  id: string;
+  url: string;
+  nombre_archivo: string | null;
+  mime_type: string | null;
+  tamano_bytes: number | null;
+  capturada_en: string | null;
+  creada_en: string | null;
+};
+
+export type ConformidadItem = {
+  id: string;
+  firmante_nombre: string;
+  firmante_cargo: string | null;
+  resultado: string;
+  comentario: string | null;
+  firma_url: string | null;
+  registrada_en: string | null;
+};
+
+export type ChecklistItem = {
+  item_id: string;
+  etiqueta: string;
+  tipo: string;
+  resultado: string | null;
+  valor: number | string | boolean | null;
+  observacion: string | null;
+  completado: boolean;
+};
+
+export type EjecucionDetalle = {
+  id: string;
+  ot_id: string;
+  tecnico_nombre: string;
+  numero_ejecucion: number;
+  iniciada_en: string | null;
+  cerrada_en: string | null;
+  notas: string | null;
+  observaciones: string | null;
+  mediciones: Array<{ nombre: string; valor: string; unidad: string | null }>;
+  checklist: ChecklistItem[];
+  evidencias: EvidenciaItem[];
+  conformidad: ConformidadItem | null;
+};
+
+export function getHistorialOtMock(otId: string): HistorialItem[] {
+  const seed = loadSeedData();
+  const { usuarios } = maps(seed);
+  const items = seed.historial
+    .filter((h) => asString(h.ot_id) === otId)
+    .map((h) => ({
+      estado_anterior: typeof h.estado_anterior === "string" ? h.estado_anterior : null,
+      estado_nuevo: asString(h.estado_nuevo),
+      evento: asString(h.evento),
+      motivo: typeof h.motivo === "string" ? h.motivo : null,
+      actor_nombre: usuarios.get(asString(h.actor_id)) ?? "—",
+      ocurrido_en: asString(h.ocurrido_en),
+    }));
+  return items.sort((a, b) => a.ocurrido_en.localeCompare(b.ocurrido_en));
+}
+
+export function getEjecucionByOtMock(otId: string): EjecucionDetalle | null {
+  const seed = loadSeedData();
+  const { usuarios } = maps(seed);
+  const ejecuciones = seed.ejecuciones
+    .filter((e) => asString(e.ot_id) === otId)
+    .sort((a, b) => asNumber(b.numero_ejecucion, 0) - asNumber(a.numero_ejecucion, 0));
+  const e = ejecuciones[0] as Record<string, unknown> | undefined;
+  if (!e) return null;
+
+  const checklistRaw = Array.isArray(e.checklist) ? e.checklist : [];
+  const checklist: ChecklistItem[] = checklistRaw.map((item) => {
+    const i = (item ?? {}) as Record<string, unknown>;
+    const valor = i.valor;
+    return {
+      item_id: asString(i.item_id),
+      etiqueta: asString(i.etiqueta),
+      tipo: asString(i.tipo),
+      resultado: typeof i.resultado === "string" ? i.resultado : null,
+      valor:
+        typeof valor === "number" || typeof valor === "string" || typeof valor === "boolean"
+          ? valor
+          : null,
+      observacion: typeof i.observacion === "string" ? i.observacion : null,
+      completado: i.completado === true,
+    };
+  });
+
+  const evidenciasRaw = Array.isArray(e.evidencias) ? e.evidencias : [];
+  const evidencias: EvidenciaItem[] = evidenciasRaw.map((ev) => {
+    const r = (ev ?? {}) as Record<string, unknown>;
+    return {
+      id: asString(r.id),
+      url: asString(r.url),
+      nombre_archivo: typeof r.nombre_archivo === "string" ? r.nombre_archivo : null,
+      mime_type: typeof r.mime_type === "string" ? r.mime_type : null,
+      tamano_bytes: typeof r.tamano_bytes === "number" ? r.tamano_bytes : null,
+      capturada_en: typeof r.capturada_en === "string" ? r.capturada_en : null,
+      creada_en: typeof r.creada_en === "string" ? r.creada_en : null,
+    };
+  });
+
+  const confRaw = (e.conformidad ?? null) as Record<string, unknown> | null;
+  const conformidad: ConformidadItem | null = confRaw
+    ? {
+        id: asString(confRaw.id),
+        firmante_nombre: asString(confRaw.firmante_nombre),
+        firmante_cargo: typeof confRaw.firmante_cargo === "string" ? confRaw.firmante_cargo : null,
+        resultado: asString(confRaw.resultado),
+        comentario: typeof confRaw.comentario === "string" ? confRaw.comentario : null,
+        firma_url: typeof confRaw.firma_url === "string" ? confRaw.firma_url : null,
+        registrada_en: typeof confRaw.registrada_en === "string" ? confRaw.registrada_en : null,
+      }
+    : null;
+
+  const medicionesRaw = Array.isArray(e.mediciones) ? e.mediciones : [];
+  const mediciones = medicionesRaw.map((m) => {
+    const r = (m ?? {}) as Record<string, unknown>;
+    return {
+      nombre: asString(r.nombre),
+      valor: String(r.valor ?? ""),
+      unidad: typeof r.unidad === "string" ? r.unidad : null,
+    };
+  });
+
+  return {
+    id: asString(e.id),
+    ot_id: asString(e.ot_id),
+    tecnico_nombre: usuarios.get(asString(e.tecnico_id)) ?? "—",
+    numero_ejecucion: asNumber(e.numero_ejecucion, 1),
+    iniciada_en: typeof e.iniciada_en === "string" ? e.iniciada_en : null,
+    cerrada_en: typeof e.cerrada_en === "string" ? e.cerrada_en : null,
+    notas: typeof e.notas === "string" ? e.notas : null,
+    observaciones: typeof e.observaciones === "string" ? e.observaciones : null,
+    mediciones,
+    checklist,
+    evidencias,
+    conformidad,
+  };
+}
+
 export function getOtsModeGuard(): { ok: true } | { ok: false; status: number; body: { error: string; message: string } } {
   if (getApiMode() === "remote") {
     return {
