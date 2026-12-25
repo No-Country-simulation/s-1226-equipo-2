@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { esConflictoEstado, leerErrorApi, mensajeAmigableError } from "@/lib/api/errores";
 
 type Tecnico = { id: string; nombre: string };
 
@@ -56,14 +57,12 @@ export function AsignarTecnicoPanel({
           },
         }),
       });
-      const data = (await res.json().catch(() => null)) as { message?: string; error?: string } | null;
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        if (res.status === 409 && data?.error === "agenda_conflicto") {
-          setError("Conflicto de agenda: " + (data?.message ?? "el técnico ya tiene una OT en esa ventana."));
-        } else if (res.status === 409) {
-          setError("Conflicto de estado: " + (data?.message ?? "estado_esperado no coincide."));
-        } else {
-          setError(data?.message ?? "No se pudo asignar el técnico.");
+        const apiErr = leerErrorApi(res.status, data, "No se pudo asignar el técnico.");
+        setError(mensajeAmigableError(apiErr));
+        if (esConflictoEstado(apiErr)) {
+          router.refresh();
         }
         return;
       }

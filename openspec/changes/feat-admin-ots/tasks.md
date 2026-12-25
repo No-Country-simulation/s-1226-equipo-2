@@ -11,7 +11,7 @@
 ## 3. Detalle y acciones
 - [x] 3.1 Vista detalle con evidencia, conformidad/firma, historial
 - [x] 3.2 Implementar acciones: finalizar, cierre sin firma (motivo), rechazo (si aplica), reprogramar (motivo), cancelar (motivo), movimientos según contrato
-- [ ] 3.3 Manejo de `estado_esperado` y errores (409, validaciones)
+- [x] 3.3 Manejo de `estado_esperado` y errores (409, validaciones)
 
 ## 4. Validación
 - [ ] 4.1 Probar creación → asignación → (simular avance técnico) → cierre admin

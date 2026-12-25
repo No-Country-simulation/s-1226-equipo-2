@@ -559,6 +559,17 @@ function crearEjecucionMock(seed: ReturnType<typeof loadSeedData>, otId: string,
   });
 }
 
+const OT_ESTADOS = new Set([
+  "pendiente",
+  "asignada",
+  "reprogramada",
+  "en_camino",
+  "en_ejecucion",
+  "pendiente_conformidad",
+  "finalizada",
+  "cancelada",
+]);
+
 export function transicionarOtMock(
   otId: string,
   input: TransicionarInput
@@ -569,8 +580,17 @@ export function transicionarOtMock(
     return { ok: false, status: 404, error: "no_encontrado", message: "OT no encontrada." };
   }
 
-  if (!input.evento || !input.estado_esperado) {
-    return { ok: false, status: 400, error: "bad_request", message: "evento y estado_esperado son requeridos." };
+  if (!input || typeof input !== "object" || typeof input.evento !== "string" || typeof input.estado_esperado !== "string") {
+    return { ok: false, status: 400, error: "bad_request", message: "evento y estado_esperado son requeridos y deben ser texto." };
+  }
+  if (!OT_ESTADOS.has(input.estado_esperado)) {
+    return { ok: false, status: 400, error: "bad_request", message: `estado_esperado='${input.estado_esperado}' no es un estado válido.` };
+  }
+  if (input.motivo !== undefined && input.motivo !== null && typeof input.motivo !== "string") {
+    return { ok: false, status: 400, error: "bad_request", message: "motivo debe ser texto o null." };
+  }
+  if (input.payload !== undefined && input.payload !== null && typeof input.payload !== "object") {
+    return { ok: false, status: 400, error: "bad_request", message: "payload debe ser un objeto." };
   }
   if (input.estado_esperado !== detalle.estado) {
     return {

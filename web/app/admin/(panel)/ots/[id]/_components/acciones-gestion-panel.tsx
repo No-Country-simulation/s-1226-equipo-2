@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { esConflictoEstado, leerErrorApi, mensajeAmigableError } from "@/lib/api/errores";
 
 type Tecnico = { id: string; nombre: string };
 
@@ -205,10 +206,15 @@ export function AccionesGestionPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const data = (await res.json().catch(() => null)) as { message?: string; mensaje?: string; error?: string } | null;
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        const msg = data?.message ?? data?.mensaje ?? "No se pudo ejecutar la acción.";
-        setError(res.status === 409 ? `Conflicto (${data?.error ?? "409"}): ${msg}` : msg);
+        const apiErr = leerErrorApi(res.status, data, "No se pudo ejecutar la acción.");
+        setError(mensajeAmigableError(apiErr));
+        if (esConflictoEstado(apiErr)) {
+          setConfirmando(null);
+          setMotivo("");
+          router.refresh();
+        }
         return;
       }
       setOkMsg(`Acción '${accion.evento}' aplicada correctamente.`);
