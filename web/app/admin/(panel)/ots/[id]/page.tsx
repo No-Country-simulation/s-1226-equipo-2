@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getSessionPerfil } from "@/lib/auth/session";
 import { getCatalogosMock, getEjecucionByOtMock, getHistorialOtMock, getOtDetalleMock } from "@/lib/api/ots";
 import { AsignarTecnicoPanel } from "./_components/asignar-tecnico-panel";
+import { AccionesGestionPanel } from "./_components/acciones-gestion-panel";
 
 function fmtDateTime(value: string | null): string {
   if (!value) return "—";
@@ -204,9 +205,15 @@ export default async function AdminOtDetailPage({
         )}
       </Section>
 
-      <div className="rounded-xl border border-ff-border bg-ff-surface p-4 text-xs text-ff-text-muted">
-        Acciones de gestión (finalizar, cierre sin firma, rechazo, reprogramar, cancelar) se implementan en la tarea 3.2.
-      </div>
+      <AccionesGestionPanel
+        otId={ot.id}
+        estado={ot.estado}
+        ventanaInicio={ot.ventana_inicio}
+        ventanaFin={ot.ventana_fin}
+        tecnicos={catalogos.tecnicos}
+        asignacionTecnicoId={ot.asignacion?.tecnico_id ?? null}
+        conformidadResultado={ejecucion?.conformidad?.resultado ?? null}
+      />
     </section>
   );
 }

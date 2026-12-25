@@ -9,8 +9,8 @@
 - [x] 2.2 Flujo asignar técnico con validación de solapamiento y feedback
 
 ## 3. Detalle y acciones
-- [ ] 3.1 Vista detalle con evidencia, conformidad/firma, historial
-- [ ] 3.2 Implementar acciones: finalizar, cierre sin firma (motivo), rechazo (si aplica), reprogramar (motivo), cancelar (motivo), movimientos según contrato
+- [x] 3.1 Vista detalle con evidencia, conformidad/firma, historial
+- [x] 3.2 Implementar acciones: finalizar, cierre sin firma (motivo), rechazo (si aplica), reprogramar (motivo), cancelar (motivo), movimientos según contrato
 - [ ] 3.3 Manejo de `estado_esperado` y errores (409, validaciones)
 
 ## 4. Validación
