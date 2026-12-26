@@ -15,6 +15,6 @@
 - [x] 3.3 Ocultar/deshabilitar transiciones no permitidas por rol/estado
 
 ## 4. Validación
-- [ ] 4.1 Probar flujos: asignada→en_camino→en_ejecucion (hasta punto permitido)
+- [x] 4.1 Probar flujos: asignada→en_camino→en_ejecucion (hasta punto permitido)
 - [ ] 4.2 Probar caso `409` (simulado o real)
 - [ ] 4.3 Ejecutar `openspec validate feat-ots-tecnico --strict`
