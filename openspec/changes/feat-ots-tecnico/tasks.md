@@ -6,7 +6,7 @@
 
 ## 2. UI
 - [x] 2.1 Pantalla “Mis OTs” con filtros y estados (loading/empty/error)
-- [ ] 2.2 Pantalla Detalle OT con toda la info clave + sección historial equipo
+- [x] 2.2 Pantalla Detalle OT con toda la info clave + sección historial equipo
 - [ ] 2.3 Acciones de transición (botones/flujo) con confirmación cuando aplique
 
 ## 3. Reglas de negocio en UI

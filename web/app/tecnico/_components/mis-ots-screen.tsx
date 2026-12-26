@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   ApiHttpError,
   fetchMisOts,
@@ -289,9 +290,10 @@ export function MisOtsScreen({ hoy }: Props) {
             {items.length} de {total} {total === 1 ? "OT" : "OTs"}
           </p>
           {items.map((ot) => (
-            <article
+            <Link
               key={ot.id}
-              className="space-y-2 rounded-xl border border-ff-border bg-ff-surface p-4"
+              href={`/tecnico/ots/${ot.id}`}
+              className="block space-y-2 rounded-xl border border-ff-border bg-ff-surface p-4 hover:border-ff-primary/40"
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="font-ff-data text-xs font-semibold text-ff-primary">
@@ -320,7 +322,8 @@ export function MisOtsScreen({ hoy }: Props) {
               <p className="font-ff-data text-[11px] text-ff-text-muted">
                 {formatVentana(ot.ventana_inicio, ot.ventana_fin)}
               </p>
-            </article>
+              <span className="block text-xs font-semibold text-ff-primary">Ver detalle →</span>
+            </Link>
           ))}
           {items.length < total ? (
             <button
