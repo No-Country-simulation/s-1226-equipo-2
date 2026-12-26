@@ -16,4 +16,4 @@
 ## 4. Validación
 - [x] 4.1 Probar creación → asignación → (simular avance técnico) → cierre admin
 - [x] 4.2 Probar cancelación desde `pendiente_conformidad` con motivo
-- [ ] 4.3 Ejecutar `openspec validate feat-admin-ots --strict`
+- [x] 4.3 Ejecutar `openspec validate feat-admin-ots --strict`
