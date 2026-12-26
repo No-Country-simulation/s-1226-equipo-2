@@ -19,7 +19,7 @@ import {
   type Prioridad,
   type SedeRef,
   type TipoServicioRef,
-  type TransicionCampoEvento,
+  TRANSICIONES_CAMPO_REGLA,
 } from "./openapi-types.ts";
 import type { TransicionInput } from "./ots-tecnico-client.ts";
 import { loadSeedData, type SeedData } from "./seed-loader.ts";
@@ -50,14 +50,6 @@ export type HistorialFiltros = {
 };
 
 type Raw = Record<string, unknown>;
-
-const REGLA_TRANSICION_CAMPO: Partial<
-  Record<TransicionCampoEvento, { desde: OtEstado; hacia: OtEstado }>
-> = {
-  iniciar_viaje: { desde: "asignada", hacia: "en_camino" },
-  iniciar_trabajo: { desde: "en_camino", hacia: "en_ejecucion" },
-  completar_trabajo: { desde: "en_ejecucion", hacia: "pendiente_conformidad" },
-};
 
 const estadoOverrides = new Map<string, OtEstado>();
 const historialAgregado = new Map<string, HistorialEstado[]>();
@@ -581,7 +573,7 @@ export function transicionarOtMock(
       `El evento '${input.evento}' está reservado al admin.`
     );
   }
-  const regla = REGLA_TRANSICION_CAMPO[input.evento];
+  const regla = TRANSICIONES_CAMPO_REGLA[input.evento];
   if (!regla || regla.desde !== actual) {
     return err(
       400,

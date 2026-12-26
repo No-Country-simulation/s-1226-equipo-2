@@ -1,14 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ApiConflictError,
   ApiHttpError,
   fetchHistorialEquipo,
   fetchOtDetalle,
+  generateIdempotencyKey,
+  postTransicionOt,
   type HistorialEquipoItem,
   type OTDetalle,
 } from "@/lib/api/ots-tecnico-client";
+import {
+  isOtEstado,
+  TRANSICIONES_CAMPO,
+  TRANSICIONES_CAMPO_REGLA,
+  type Perfil,
+  type TransicionCampoEvento,
+} from "@/lib/api/openapi-types";
 import {
   ESTADO_LABELS,
   PRIORIDAD_LABELS,
@@ -18,7 +28,13 @@ import {
   prioridadBadgeClass,
 } from "@/lib/ots-ui";
 
-type Props = { otId: string };
+type Props = { otId: string; perfil: Perfil };
+
+const ETIQUETAS_TRANSICION: Record<TransicionCampoEvento, string> = {
+  iniciar_viaje: "Iniciar viaje",
+  iniciar_trabajo: "Iniciar trabajo",
+  completar_trabajo: "Completar trabajo",
+};
 
 const HISTORIAL_PAGE_SIZE = 10;
 
@@ -52,7 +68,7 @@ function Bloque({ titulo, children }: { titulo: string; children: React.ReactNod
   );
 }
 
-export function OtDetalleScreen({ otId }: Props) {
+export function OtDetalleScreen({ otId, perfil }: Props) {
   const [detalle, setDetalle] = useState<OTDetalle | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +82,16 @@ export function OtDetalleScreen({ otId }: Props) {
   const [historialError, setHistorialError] = useState<string | null>(null);
   const [historialIntentos, setHistorialIntentos] = useState(0);
   const [cargandoMas, setCargandoMas] = useState(false);
+
+  const [enviando, setEnviando] = useState<TransicionCampoEvento | null>(null);
+  const [confirmando, setConfirmando] = useState<TransicionCampoEvento | null>(null);
+  const [accionError, setAccionError] = useState<string | null>(null);
+  const [conflicto, setConflicto] = useState<{
+    mensaje: string;
+    estadoActual: string | null;
+  } | null>(null);
+  const [avisoExito, setAvisoExito] = useState<string | null>(null);
+  const idempotenciaRef = useRef<string | null>(null);
 
   useEffect(() => {
     let activo = true;
@@ -149,6 +175,70 @@ export function OtDetalleScreen({ otId }: Props) {
     }
   }
 
+  const esDueno =
+    perfil.rol === "tecnico" &&
+    !!detalle?.asignaciones.some((a) => a.es_dueno && a.tecnico.id === perfil.id);
+
+  const accionesPermitidas: TransicionCampoEvento[] =
+    detalle && esDueno
+      ? TRANSICIONES_CAMPO.filter(
+          (evento) => TRANSICIONES_CAMPO_REGLA[evento].desde === detalle.estado
+        )
+      : [];
+
+  function refrescarDetalle() {
+    idempotenciaRef.current = null;
+    setConflicto(null);
+    setAccionError(null);
+    setAvisoExito(null);
+    setConfirmando(null);
+    setError(null);
+    setLoading(true);
+    setIntentos((n) => n + 1);
+  }
+
+  async function ejecutarTransicion(evento: TransicionCampoEvento) {
+    if (!detalle) return;
+    setEnviando(evento);
+    setAccionError(null);
+    setConflicto(null);
+    setAvisoExito(null);
+    if (!idempotenciaRef.current) idempotenciaRef.current = generateIdempotencyKey();
+    try {
+      const actualizado = await postTransicionOt(
+        detalle.id,
+        { evento, estado_esperado: detalle.estado },
+        { idempotencyKey: idempotenciaRef.current }
+      );
+      idempotenciaRef.current = null;
+      setConfirmando(null);
+      setDetalle(actualizado);
+      setAvisoExito(`Estado actualizado a «${ESTADO_LABELS[actualizado.estado]}».`);
+      setHistorialCargado(false);
+      setHistorialError(null);
+      setHistorialIntentos((n) => n + 1);
+    } catch (e) {
+      if (e instanceof ApiConflictError) {
+        idempotenciaRef.current = null;
+        setConfirmando(null);
+        setConflicto({
+          mensaje: e.message || "El estado de la OT cambió en el servidor.",
+          estadoActual: e.estadoActual ?? null,
+        });
+      } else if (e instanceof ApiHttpError) {
+        setAccionError(
+          e.status === 401
+            ? "Tu sesión expiró. Volvé a iniciar sesión."
+            : e.message || "No se pudo registrar la transición."
+        );
+      } else {
+        setAccionError("Error de conexión. Intentá nuevamente con la misma acción.");
+      }
+    } finally {
+      setEnviando(null);
+    }
+  }
+
   return (
     <section className="space-y-4">
       <Link
@@ -219,6 +309,118 @@ export function OtDetalleScreen({ otId }: Props) {
               </p>
             ) : null}
           </div>
+
+          <Bloque titulo="Acciones de campo">
+            {conflicto ? (
+              <div
+                role="alert"
+                className="space-y-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#991B1B]"
+              >
+                <p className="font-semibold">El estado cambió en el servidor</p>
+                <p>{conflicto.mensaje}</p>
+                {conflicto.estadoActual ? (
+                  <p>
+                    Estado actual:{" "}
+                    {isOtEstado(conflicto.estadoActual)
+                      ? ESTADO_LABELS[conflicto.estadoActual]
+                      : conflicto.estadoActual}
+                  </p>
+                ) : null}
+                <p>No se aplicó el cambio. Refrescá el detalle para ver el estado vigente.</p>
+                <button
+                  type="button"
+                  onClick={refrescarDetalle}
+                  className="inline-flex h-9 items-center rounded-lg bg-ff-primary px-3 font-semibold text-white"
+                >
+                  Refrescar detalle
+                </button>
+              </div>
+            ) : null}
+            {accionError ? (
+              <div
+                role="alert"
+                className="space-y-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#991B1B]"
+              >
+                <p>{accionError}</p>
+                {accionError.includes("sesión expiró") ? (
+                  <a
+                    href="/login"
+                    className="inline-flex h-9 items-center rounded-lg bg-ff-primary px-3 font-semibold text-white"
+                  >
+                    Ir a iniciar sesión
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={refrescarDetalle}
+                    className="inline-flex h-9 items-center rounded-lg border border-[#FECACA] bg-white px-3 font-semibold"
+                  >
+                    Refrescar detalle
+                  </button>
+                )}
+              </div>
+            ) : null}
+            {avisoExito ? (
+              <p
+                role="status"
+                className="rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-3 text-xs font-medium text-[#166534]"
+              >
+                {avisoExito}
+              </p>
+            ) : null}
+            {!conflicto && accionesPermitidas.length === 0 ? (
+              <p className="text-xs text-ff-text-muted">
+                No hay transiciones de campo disponibles para este estado o no sos el técnico dueño.
+              </p>
+            ) : null}
+            {!conflicto && confirmando ? (
+              <div className="space-y-2 rounded-lg border border-ff-border bg-ff-bg p-3 text-xs">
+                <p className="font-semibold text-ff-text">
+                  ¿Confirmás «{ETIQUETAS_TRANSICION[confirmando]}»?
+                </p>
+                <p className="text-ff-text-muted">
+                  Se cerrará la ejecución y la OT pasará a «Pendiente conformidad». Esta acción no se
+                  puede deshacer.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={enviando !== null}
+                    onClick={() => void ejecutarTransicion(confirmando)}
+                    className="inline-flex h-9 items-center rounded-lg bg-ff-primary px-3 font-semibold text-white disabled:opacity-60"
+                  >
+                    {enviando === confirmando ? "Registrando..." : "Confirmar y completar"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={enviando !== null}
+                    onClick={() => setConfirmando(null)}
+                    className="inline-flex h-9 items-center rounded-lg border border-ff-border bg-white px-3 text-ff-text"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {!conflicto && !confirmando && accionesPermitidas.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {accionesPermitidas.map((evento) => (
+                  <button
+                    key={evento}
+                    type="button"
+                    disabled={enviando !== null}
+                    onClick={() => {
+                      if (evento === "completar_trabajo") setConfirmando(evento);
+                      else void ejecutarTransicion(evento);
+                    }}
+                    className="inline-flex h-10 items-center rounded-lg bg-ff-primary px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                  >
+                    {enviando === evento ? "Registrando..." : ETIQUETAS_TRANSICION[evento]}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </Bloque>
 
           <Bloque titulo="Servicio y ventana">
             <p className="text-sm font-semibold text-ff-text">{detalle.tipo_servicio.nombre}</p>

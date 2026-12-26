@@ -50,6 +50,12 @@ export const TRANSICIONES_CAMPO = [
   "completar_trabajo",
 ] as const;
 
+export const TRANSICIONES_CAMPO_REGLA = {
+  iniciar_viaje: { desde: "asignada", hacia: "en_camino" },
+  iniciar_trabajo: { desde: "en_camino", hacia: "en_ejecucion" },
+  completar_trabajo: { desde: "en_ejecucion", hacia: "pendiente_conformidad" },
+} as const satisfies Record<TransicionCampoEvento, { desde: OtEstado; hacia: OtEstado }>;
+
 export const TRANSICIONES_GESTION = [
   "rechazo_conformidad",
   "finalizar",

@@ -7,12 +7,12 @@
 ## 2. UI
 - [x] 2.1 Pantalla “Mis OTs” con filtros y estados (loading/empty/error)
 - [x] 2.2 Pantalla Detalle OT con toda la info clave + sección historial equipo
-- [ ] 2.3 Acciones de transición (botones/flujo) con confirmación cuando aplique
+- [x] 2.3 Acciones de transición (botones/flujo) con confirmación cuando aplique
 
 ## 3. Reglas de negocio en UI
-- [ ] 3.1 Enviar `estado_esperado` en cada transición
-- [ ] 3.2 Manejar `409` con UX de refresco y mensaje claro
-- [ ] 3.3 Ocultar/deshabilitar transiciones no permitidas por rol/estado
+- [x] 3.1 Enviar `estado_esperado` en cada transición
+- [x] 3.2 Manejar `409` con UX de refresco y mensaje claro
+- [x] 3.3 Ocultar/deshabilitar transiciones no permitidas por rol/estado
 
 ## 4. Validación
 - [ ] 4.1 Probar flujos: asignada→en_camino→en_ejecucion (hasta punto permitido)
