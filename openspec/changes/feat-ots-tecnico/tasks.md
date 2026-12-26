@@ -16,5 +16,5 @@
 
 ## 4. Validación
 - [x] 4.1 Probar flujos: asignada→en_camino→en_ejecucion (hasta punto permitido)
-- [ ] 4.2 Probar caso `409` (simulado o real)
+- [x] 4.2 Probar caso `409` (simulado o real)
 - [ ] 4.3 Ejecutar `openspec validate feat-ots-tecnico --strict`
