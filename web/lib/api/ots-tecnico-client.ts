@@ -1,31 +1,81 @@
+import type {
+  ApiError,
+  HistorialEquipoParams,
+  MisOtsParams,
+  OTDetalle,
+  OtEstado,
+  PaginaHistorialEquipo,
+  PaginaOTResumen,
+  Perfil,
+  TransicionRequest,
+} from "./openapi-types.ts";
+
 export const API_V1_BASE = "/api/v1";
 
-export type MisOtsQuery = {
-  desde?: string;
-  hasta?: string;
-  estado?: string;
-  page?: number;
-  page_size?: number;
-};
+export type {
+  ApiError,
+  Asignacion,
+  ChecklistItem,
+  ChecklistItemTipo,
+  ChecklistRespuesta,
+  ClienteRef,
+  Conformidad,
+  ConformidadRequest,
+  ConformidadResultado,
+  Ejecucion,
+  EjecucionPatch,
+  EquipoRef,
+  Evidencia,
+  HistorialEquipoItem,
+  HistorialEquipoParams,
+  HistorialEstado,
+  LoginRequest,
+  LoginResponse,
+  Medicion,
+  MisOtsParams,
+  OTDetalle,
+  OtCrearRequest,
+  OTResumen,
+  OtEstado,
+  Pagina,
+  PaginaHistorialEquipo,
+  PaginaOTResumen,
+  Perfil,
+  Prioridad,
+  Rol,
+  SedeRef,
+  SyncEstado,
+  TipoServicioRef,
+  TransicionCampoEvento,
+  TransicionEvento,
+  TransicionGestionEvento,
+  TransicionPayload,
+  TransicionRequest,
+} from "./openapi-types.ts";
+export {
+  CHECKLIST_ITEM_TIPOS,
+  CONFORMIDAD_RESULTADOS,
+  OT_ESTADOS,
+  PRIORIDADES,
+  ROLES,
+  SYNC_ESTADOS,
+  TRANSICIONES_CAMPO,
+  TRANSICIONES_GESTION,
+  TRANSICION_EVENTOS,
+  isOtEstado,
+  isPrioridad,
+  isTransicionCampoEvento,
+  isTransicionEvento,
+} from "./openapi-types.ts";
 
-export type HistorialEquipoQuery = {
-  page?: number;
-  page_size?: number;
-};
-
-export type TransicionInput = {
-  evento: string;
-  estado_esperado: string;
+export type MisOtsQuery = MisOtsParams;
+export type HistorialEquipoQuery = HistorialEquipoParams;
+export type TransicionInput = Omit<TransicionRequest, "motivo"> & {
   motivo?: string | null;
-  payload?: Record<string, unknown>;
 };
-
-export type ApiErrorBody = {
-  codigo?: string;
+export type ApiErrorBody = ApiError & {
   error?: string;
-  mensaje?: string;
   message?: string;
-  estado_actual?: string;
 };
 
 export type FetchOptions = {
@@ -37,116 +87,12 @@ export type TransicionOptions = FetchOptions & {
   idempotencyKey?: string;
 };
 
-export type PerfilRef = {
-  id: string;
-  nombre: string;
-  rol: "admin" | "tecnico";
-  telefono: string | null;
-};
-
-export type ClienteRef = {
-  id: string;
-  nombre: string;
-  contacto: string | null;
-  telefono: string | null;
-};
-
-export type SedeRef = {
-  id: string;
-  nombre: string;
-  direccion: string;
-  referencia: string | null;
-  ciudad: string;
-  zona_horaria: string;
-};
-
-export type EquipoRef = {
-  id: string;
-  nombre: string;
-  marca: string | null;
-  modelo: string | null;
-  numero_serie: string | null;
-  criticidad: string;
-};
-
-export type TipoServicioRef = {
-  id: string;
-  codigo: string;
-  nombre: string;
-  duracion_estimada_min: number;
-  requiere_foto: boolean;
-  requiere_firma: boolean;
-};
-
-export type OTResumen = {
-  id: string;
-  codigo: string;
-  estado: string;
-  prioridad: string;
-  ventana_inicio: string;
-  ventana_fin: string;
-  cliente: ClienteRef;
-  sede: SedeRef;
-  equipo: EquipoRef;
-  tipo_servicio: TipoServicioRef;
-  sincronizado?: boolean;
-  sync_estado?: string;
-};
-
-export type Asignacion = {
-  id: string;
-  tecnico: PerfilRef;
-  es_dueno: boolean;
-  ventana_inicio: string;
-  ventana_fin: string;
-};
-
-export type HistorialEstado = {
-  estado_anterior?: string;
-  estado_nuevo: string;
-  evento: string;
-  motivo?: string | null;
-  actor?: PerfilRef;
-  ocurrido_en: string;
-};
-
-export type OTDetalle = OTResumen & {
-  descripcion: string | null;
-  duracion_min?: number;
-  asignaciones: Asignacion[];
-  plantilla_checklist?: Array<{ id: string; etiqueta: string; tipo: string }>;
-  ultima_ejecucion: unknown | null;
-  historial: HistorialEstado[];
-  estado_actualizado_en?: string;
-};
-
-export type PaginaOTResumen = {
-  items: OTResumen[];
-  page: number;
-  page_size: number;
-  total: number;
-};
-
-export type HistorialEquipoItem = {
-  ot_id: string;
-  codigo: string;
-  estado: string;
-  fecha: string;
-  resumen: string;
-  tecnico?: PerfilRef;
-};
-
-export type PaginaHistorialEquipo = {
-  items: HistorialEquipoItem[];
-  page: number;
-  page_size: number;
-  total: number;
-};
+export type PerfilRef = Perfil;
 
 export class ApiHttpError extends Error {
   readonly status: number;
   readonly codigo: string;
-  readonly estadoActual?: string;
+  readonly estadoActual?: OtEstado;
   readonly body: unknown;
 
   constructor(status: number, body: unknown) {

@@ -1,18 +1,27 @@
-import type {
-  Asignacion,
-  PerfilRef,
-  ClienteRef,
-  EquipoRef,
-  HistorialEquipoItem,
-  HistorialEstado,
-  OTDetalle,
-  OTResumen,
-  PaginaHistorialEquipo,
-  PaginaOTResumen,
-  SedeRef,
-  TipoServicioRef,
-  TransicionInput,
-} from "./ots-tecnico-client.ts";
+import {
+  isOtEstado,
+  isPrioridad,
+  isTransicionCampoEvento,
+  type Asignacion,
+  type ChecklistItem,
+  type ChecklistItemTipo,
+  type ClienteRef,
+  type Ejecucion,
+  type EquipoRef,
+  type HistorialEquipoItem,
+  type HistorialEstado,
+  type OTDetalle,
+  type OTResumen,
+  type OtEstado,
+  type PaginaHistorialEquipo,
+  type PaginaOTResumen,
+  type Perfil,
+  type Prioridad,
+  type SedeRef,
+  type TipoServicioRef,
+  type TransicionCampoEvento,
+} from "./openapi-types.ts";
+import type { TransicionInput } from "./ots-tecnico-client.ts";
 import { loadSeedData, type SeedData } from "./seed-loader.ts";
 
 export type MockErrorBody = {
@@ -20,7 +29,7 @@ export type MockErrorBody = {
   error: string;
   mensaje: string;
   message: string;
-  estado_actual?: string;
+  estado_actual?: OtEstado;
 };
 
 export type MockResult<T> =
@@ -42,26 +51,15 @@ export type HistorialFiltros = {
 
 type Raw = Record<string, unknown>;
 
-const OT_ESTADOS = new Set([
-  "pendiente",
-  "asignada",
-  "reprogramada",
-  "en_camino",
-  "en_ejecucion",
-  "pendiente_conformidad",
-  "finalizada",
-  "cancelada",
-]);
-
-const EVENTOS_CAMPO = new Set(["iniciar_viaje", "iniciar_trabajo", "completar_trabajo"]);
-
-const TRANSICIONES_CAMPO: Record<string, { desde: string; hacia: string }> = {
+const REGLA_TRANSICION_CAMPO: Partial<
+  Record<TransicionCampoEvento, { desde: OtEstado; hacia: OtEstado }>
+> = {
   iniciar_viaje: { desde: "asignada", hacia: "en_camino" },
   iniciar_trabajo: { desde: "en_camino", hacia: "en_ejecucion" },
   completar_trabajo: { desde: "en_ejecucion", hacia: "pendiente_conformidad" },
 };
 
-const estadoOverrides = new Map<string, string>();
+const estadoOverrides = new Map<string, OtEstado>();
 const historialAgregado = new Map<string, HistorialEstado[]>();
 const ejecucionesCreadas = new Map<string, Array<Record<string, unknown>>>();
 const ejecucionCerradaOverrides = new Map<string, string>();
@@ -99,7 +97,7 @@ function toIso(fecha: string, hora: string): string {
 function errorBody(
   codigo: string,
   mensaje: string,
-  estadoActual?: string
+  estadoActual?: OtEstado
 ): MockErrorBody {
   return {
     codigo,
@@ -114,12 +112,12 @@ function err<T>(
   status: number,
   codigo: string,
   mensaje: string,
-  estadoActual?: string
+  estadoActual?: OtEstado
 ): MockResult<T> {
   return { ok: false, status, body: errorBody(codigo, mensaje, estadoActual) };
 }
 
-function perfilFromUser(user: Raw): PerfilRef | null {
+function perfilFromUser(user: Raw): Perfil | null {
   const p = (user.perfil ?? null) as Raw | null;
   if (!p || typeof p.id !== "string" || typeof p.nombre !== "string") return null;
   const rol = p.rol === "admin" || p.rol === "tecnico" ? p.rol : null;
@@ -132,8 +130,8 @@ function perfilFromUser(user: Raw): PerfilRef | null {
   };
 }
 
-function mapaPerfiles(seed: SeedData): Map<string, PerfilRef> {
-  const mapa = new Map<string, PerfilRef>();
+function mapaPerfiles(seed: SeedData): Map<string, Perfil> {
+  const mapa = new Map<string, Perfil>();
   for (const u of seed.usuarios) {
     const perfil = perfilFromUser(u);
     if (perfil) mapa.set(perfil.id, perfil);
@@ -141,8 +139,10 @@ function mapaPerfiles(seed: SeedData): Map<string, PerfilRef> {
   return mapa;
 }
 
-function estadoActual(otId: string, ot: Raw): string {
-  return estadoOverrides.get(otId) ?? asString(ot.estado);
+function estadoActual(otId: string, ot: Raw): OtEstado {
+  const override = estadoOverrides.get(otId);
+  if (override) return override;
+  return isOtEstado(ot.estado) ? ot.estado : "pendiente";
 }
 
 function ventanaOt(ot: Raw): { inicio: string; fin: string } {
@@ -207,7 +207,7 @@ function toEquipo(seed: SeedData, id: string): EquipoRef {
     marca: typeof e.marca === "string" ? e.marca : null,
     modelo: typeof e.modelo === "string" ? e.modelo : null,
     numero_serie: typeof e.numero_serie === "string" ? e.numero_serie : null,
-    criticidad: asString(e.criticidad) || "media",
+    criticidad: (isPrioridad(e.criticidad) ? e.criticidad : "media") as Prioridad,
   };
 }
 
@@ -230,7 +230,7 @@ function toResumen(seed: SeedData, ot: Raw): OTResumen {
     id,
     codigo: asString(ot.codigo),
     estado: estadoActual(id, ot),
-    prioridad: asString(ot.prioridad),
+    prioridad: isPrioridad(ot.prioridad) ? ot.prioridad : "media",
     ventana_inicio: ventana.inicio,
     ventana_fin: ventana.fin,
     cliente: toCliente(seed, asString(ot.cliente_id)),
@@ -247,8 +247,8 @@ function historialOt(seed: SeedData, otId: string): HistorialEstado[] {
   const delSeed = seed.historial
     .filter((h) => asString(h.ot_id) === otId)
     .map((h): HistorialEstado => ({
-      estado_anterior: typeof h.estado_anterior === "string" ? h.estado_anterior : undefined,
-      estado_nuevo: asString(h.estado_nuevo),
+      estado_anterior: isOtEstado(h.estado_anterior) ? h.estado_anterior : undefined,
+      estado_nuevo: isOtEstado(h.estado_nuevo) ? h.estado_nuevo : "pendiente",
       evento: asString(h.evento),
       motivo: typeof h.motivo === "string" ? h.motivo : null,
       actor: perfiles.get(asString(h.actor_id)),
@@ -260,7 +260,7 @@ function historialOt(seed: SeedData, otId: string): HistorialEstado[] {
   );
 }
 
-function ultimaEjecucion(otId: string): unknown | null {
+function ultimaEjecucion(otId: string): Ejecucion | null {
   const delSeed = (seedEjecuciones(otId) ?? []) as Array<Record<string, unknown>>;
   const creadas = ejecucionesCreadas.get(otId) ?? [];
   const todas = [...delSeed, ...creadas];
@@ -271,7 +271,7 @@ function ultimaEjecucion(otId: string): unknown | null {
   return {
     ...e,
     cerrada_en: ejecucionCerradaOverrides.get(id) ?? (e.cerrada_en ?? null),
-  };
+  } as Ejecucion;
 }
 
 function seedEjecuciones(otId: string): Raw[] | null {
@@ -306,10 +306,14 @@ function toDetalle(seed: SeedData, ot: Raw): OTDetalle {
   const plantilla = seed.checklist_plantillas.find(
     (p) => asString(p.tipo_servicio_id) === asString(ot.tipo_servicio_id)
   );
-  const plantilla_checklist = Array.isArray(plantilla?.items)
+  const plantilla_checklist: ChecklistItem[] = Array.isArray(plantilla?.items)
     ? plantilla.items.map((item) => {
         const i = (item ?? {}) as Raw;
-        return { id: asString(i.id), etiqueta: asString(i.etiqueta), tipo: asString(i.tipo) };
+        return {
+          id: asString(i.id),
+          etiqueta: asString(i.etiqueta),
+          tipo: asString(i.tipo) as ChecklistItemTipo,
+        };
       })
     : [];
 
@@ -368,7 +372,7 @@ export function listarMisOtsMock(
   if (desde === "inválida" || hasta === "inválida") {
     return err(400, "bad_request", "desde y hasta deben tener formato YYYY-MM-DD.");
   }
-  if (filtros.estado && !OT_ESTADOS.has(filtros.estado)) {
+  if (filtros.estado && !isOtEstado(filtros.estado)) {
     return err(400, "bad_request", `estado='${filtros.estado}' no es válido.`);
   }
   const pagina = parsePagination(filtros.page, filtros.page_size, 20);
@@ -408,7 +412,7 @@ export function listarMisOtsMock(
 
 export function obtenerOtMock(
   otId: string,
-  perfil: PerfilRef
+  perfil: Perfil
 ): MockResult<OTDetalle> {
   const seed = loadSeedData();
   const ot = seed.ordenes_trabajo.find((o) => asString(o.id) === otId);
@@ -515,7 +519,7 @@ function cerrarUltimaEjecucion(otId: string): void {
 
 export function transicionarOtMock(
   otId: string,
-  perfil: PerfilRef,
+  perfil: Perfil,
   idempotencyKey: string | null,
   input: TransicionInput | null
 ): MockResult<OTDetalle> {
@@ -532,10 +536,7 @@ export function transicionarOtMock(
   if (typeof input.evento !== "string" || !input.evento.trim()) {
     return err(400, "bad_request", "evento es requerido.");
   }
-  if (
-    typeof input.estado_esperado !== "string" ||
-    !OT_ESTADOS.has(input.estado_esperado)
-  ) {
+  if (!isOtEstado(input.estado_esperado)) {
     return err(400, "bad_request", "estado_esperado es requerido y debe ser válido.");
   }
 
@@ -573,14 +574,14 @@ export function transicionarOtMock(
     );
   }
 
-  if (!EVENTOS_CAMPO.has(input.evento)) {
+  if (!isTransicionCampoEvento(input.evento)) {
     return err(
       403,
       "no_autorizado",
       `El evento '${input.evento}' está reservado al admin.`
     );
   }
-  const regla = TRANSICIONES_CAMPO[input.evento];
+  const regla = REGLA_TRANSICION_CAMPO[input.evento];
   if (!regla || regla.desde !== actual) {
     return err(
       400,
