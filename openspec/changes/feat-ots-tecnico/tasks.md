@@ -1,7 +1,7 @@
 # Tasks: feat-ots-tecnico
 
 ## 1. Data fetching & API client
-- [ ] 1.1 Implementar cliente/fetcher para `/me/ots`, `/ots/{id}`, historial y transiciones según contrato
+- [x] 1.1 Implementar cliente/fetcher para `/me/ots`, `/ots/{id}`, historial y transiciones según contrato
 - [ ] 1.2 Definir tipos TS alineados a OpenAPI (o generación)
 
 ## 2. UI
