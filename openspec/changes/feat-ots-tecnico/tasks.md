@@ -5,7 +5,7 @@
 - [x] 1.2 Definir tipos TS alineados a OpenAPI (o generación)
 
 ## 2. UI
-- [ ] 2.1 Pantalla “Mis OTs” con filtros y estados (loading/empty/error)
+- [x] 2.1 Pantalla “Mis OTs” con filtros y estados (loading/empty/error)
 - [ ] 2.2 Pantalla Detalle OT con toda la info clave + sección historial equipo
 - [ ] 2.3 Acciones de transición (botones/flujo) con confirmación cuando aplique
 
