@@ -1,0 +1,18 @@
+meta {
+  name: 26 Sync cambios 501
+  type: http
+  seq: 26
+}
+
+get {
+  url: {{baseUrl}}/sync/cambios?since=2026-12-01T00:00:00Z
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("sync stub 501", function () {
+    expect(res.status).to.equal(501);
+    expect(res.body.codigo).to.equal("no_implementado");
+  });
+}

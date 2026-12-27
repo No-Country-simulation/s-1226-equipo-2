@@ -1,0 +1,21 @@
+meta {
+  name: 14 Ots lista admin
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/ots
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("lista OTs", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.items).to.be.an("array");
+    expect(res.body.items.length).to.be.at.least(3);
+    expect(res.body.items[0]).to.have.property("codigo");
+    expect(res.body.items[0]).to.have.property("estado");
+  });
+}

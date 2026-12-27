@@ -39,6 +39,7 @@ Implementar la experiencia técnico para listar “Mis OTs”, ver detalle + his
 - Tipos TS alineados al contrato (o generados) si aplica.
 
 ## Definición de hecho (DoD)
+> Backend (fase 2026-12-26): cubre `GET /me/ots` con filtros, `POST /ots/{id}/transiciones` con 409 `estado_conflicto`. Los ítems de UI/409-UX dependen del front.
 - [ ] Técnico solo ve sus OTs asignadas.
 - [ ] Filtros funcionan según contrato.
 - [ ] Transiciones válidas cambian estado en UI tras respuesta exitosa.

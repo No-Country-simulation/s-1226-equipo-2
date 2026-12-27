@@ -1,0 +1,22 @@
+meta {
+  name: 15 Ots filtro estado
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/ots?estado=en_ejecucion
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("filtro estado en_ejecucion", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.items).to.be.an("array");
+    expect(res.body.items.length).to.be.at.least(1);
+    res.body.items.forEach(function (ot) {
+      expect(ot.estado).to.equal("en_ejecucion");
+    });
+  });
+}

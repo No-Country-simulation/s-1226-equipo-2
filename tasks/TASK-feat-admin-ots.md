@@ -39,6 +39,7 @@ Implementar la experiencia admin mínima: crear/asignar OTs, revisar evidencia/h
 - Confirmaciones en acciones críticas.
 
 ## Definición de hecho (DoD)
+> Backend (fase 2026-12-26): cubre `GET/POST /ots` con solapamiento 409 y eventos de gestión (motivos). Ítems de UI dependen del front.
 - [ ] Admin crea OT y asigna técnico con validación de solapamiento visible.
 - [ ] Admin puede ejecutar acciones de gestión permitidas con motivos correctos.
 - [ ] No se exponen acciones de campo del técnico al admin (según política del MVP).

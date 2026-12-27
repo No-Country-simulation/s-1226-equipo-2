@@ -40,6 +40,7 @@ Implementar el flujo de ejecución en campo (checklist snapshot, notas/medicione
 - Manejo de estados de carga/error en subida de fotos.
 
 ## Definición de hecho (DoD)
+> Backend (fase 2026-12-26): cubre puertas de evidencia en `completar_trabajo`/`finalizar`, `PATCH /ejecuciones` y `POST .../conformidad` (admin, sin auto-finalizar). Ítems de UI dependen del front.
 - [ ] La UI muestra "Guardado local" durante la edición (autosave real diferido).
 - [ ] No se permite completar trabajo si no se cumplen puertas; mensajes claros.
 - [ ] Las fotos muestran estados de carga/error simulados (compresión real diferida).

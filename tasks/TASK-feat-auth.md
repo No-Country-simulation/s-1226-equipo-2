@@ -36,6 +36,7 @@ Implementar autenticación y control de acceso por rol (`admin` | `tecnico`) par
 - Documentación breve en `README.md` o sección de `web/` si aplica (env vars, cómo probar).
 
 ## Definición de hecho (DoD)
+> Backend: completado (2026-12-19), 10/10 tests OK. Ítems de UI/redirecciones dependen del front.
 - [ ] Login técnico redirige a experiencia técnico; login admin a admin.
 - [ ] Rutas protegidas bloquean acceso cruzado según política definida.
 - [ ] Sesión manejada por cookies httpOnly (verificado en devtools/comportamiento).

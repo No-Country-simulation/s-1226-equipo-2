@@ -17,7 +17,7 @@ Completar la base técnica común: `GET /api/v1/health` y adaptador `mock` que l
 - `README.md` (sección "Estado de la entrega")
 - `web/README.md`
 - `docs/adr/0006-backend-java-demo-mock.md`
-- `contract/openapi.yaml` (0.2.1), `contract/seed.json`
+- `contract/openapi.yaml` (0.2.2), `contract/seed.json`
 
 ## Dependencias
 - Ninguna para el modo `mock`.
@@ -39,13 +39,14 @@ Completar la base técnica común: `GET /api/v1/health` y adaptador `mock` que l
 - Variables de entorno documentadas.
 
 ## Definición de hecho (DoD)
-- [ ] `GET /api/v1/health` responde OK.
-- [ ] Con `API_MODE=mock` los endpoints leen el seed.
-- [ ] `npm run lint`, `npm run typecheck`, `npm test` pasan.
+- [ ] `GET /api/v1/health` responde OK. *(backend Java — fase actual 2026-12-26)*
+- [ ] Con `API_MODE=mock` los endpoints leen el seed. *(web PWA — pendiente)*
+- [ ] `npm run lint`, `npm run typecheck`, `npm test` pasan. *(web PWA — pendiente)*
 - [ ] `openspec validate feat-foundations --strict` pasa.
 
 ## Progreso
 - [x] Scaffold `web/`, tokens y layouts placeholders (2026-12-19).
+- [ ] Health backend Java (`GET /api/v1/health`) + migraciones V2/V3 (fase backend en curso).
 
 ## Notas / bloqueos
 - (Completar durante la tarea)

@@ -34,6 +34,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
+                                "/health",
                                 "/auth/login",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
@@ -43,6 +44,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/ots")
                                 .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/ots")
+                                .hasRole("ADMIN")
+                        // La guarda por evento (campo = técnico dueño, gestión = admin)
+                        // se valida dentro de TransicionService.
+                        .requestMatchers(HttpMethod.POST, "/ots/*/transiciones")
+                                .hasAnyRole("ADMIN", "TECNICO")
+                        .requestMatchers(HttpMethod.POST, "/ejecuciones/*/conformidad")
                                 .hasRole("ADMIN")
                         .anyRequest()
                                 .authenticated())

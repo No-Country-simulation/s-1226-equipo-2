@@ -1,0 +1,31 @@
+meta {
+  name: 29 Conformidad OT no pendiente 409
+  type: http
+  seq: 29
+}
+
+post {
+  url: {{baseUrl}}/ejecuciones/{{ejecucionId}}/conformidad
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: smoke-conformidad-adm-01
+}
+
+body:json {
+  {
+    "resultado": "conforme",
+    "firma_base64": "ZGVtbw=="
+  }
+}
+
+script:post-response {
+  test("OT no en pendiente_conformidad -> 409", function () {
+    expect(res.status).to.equal(409);
+    expect(res.body.codigo).to.equal("conformidad_conflicto");
+    expect(res.body.estado_actual).to.equal("en_ejecucion");
+  });
+}

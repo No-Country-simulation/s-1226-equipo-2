@@ -1,4 +1,7 @@
 flowchart TB
+    %% Nota ADR-0006 (2026-12-19): backend actual = Java (Spring Boot), no Supabase.
+    %% Subgrafo "Backend" = fase diferida post-demo. Ver docs/adr/0006-backend-java-demo-mock.md.
+    NOTE["⚠ ADR-0006:<br/>backend actual = <b>Java (Spring Boot)</b><br/>Supabase Auth/Postgres/Storage = fase diferida"]
     subgraph pres["Presentación (App Router)"]
         UI["Route groups<br/>/ (auth) (tecnico) (admin)"]
         CC["Client Components<br/>formularios y firma"]
