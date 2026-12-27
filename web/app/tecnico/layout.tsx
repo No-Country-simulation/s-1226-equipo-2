@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getSessionPerfil, getHomePathForRol } from "@/lib/auth/session";
-import { LogoutButton } from "@/app/_components/logout-button";
+import { SyncProvider } from "@/app/tecnico/_components/sync-provider";
+import { SyncIndicator } from "@/app/tecnico/_components/sync-indicator";
+import { TecnicoLogoutButton } from "@/app/tecnico/_components/tecnico-logout-button";
 
 async function TecnicoGuard({ children }: { children: ReactNode }) {
   const perfil = await getSessionPerfil();
@@ -14,16 +16,21 @@ async function TecnicoGuard({ children }: { children: ReactNode }) {
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-107.5 bg-ff-bg shadow-sm">
-      <header className="flex items-center justify-between border-b border-ff-border bg-ff-surface px-4 py-3">
-        <div>
-          <p className="text-xs text-ff-text-muted">FieldFlow</p>
-          <p className="text-sm font-medium text-ff-text">{perfil.nombre}</p>
-        </div>
-        <LogoutButton redirectTo="/login" />
-      </header>
-      <div className="p-4">{children}</div>
-    </main>
+    <SyncProvider>
+      <main className="mx-auto min-h-screen w-full max-w-107.5 bg-ff-bg shadow-sm">
+        <header className="flex items-center justify-between gap-2 border-b border-ff-border bg-ff-surface px-4 py-3">
+          <div>
+            <p className="text-xs text-ff-text-muted">FieldFlow</p>
+            <p className="text-sm font-medium text-ff-text">{perfil.nombre}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <SyncIndicator />
+            <TecnicoLogoutButton />
+          </div>
+        </header>
+        <div className="p-4">{children}</div>
+      </main>
+    </SyncProvider>
   );
 }
 
