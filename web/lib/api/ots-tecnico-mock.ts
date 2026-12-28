@@ -8,6 +8,7 @@ import {
   type ClienteRef,
   type Ejecucion,
   type EquipoRef,
+  type Evidencia,
   type HistorialEquipoItem,
   type HistorialEstado,
   type OTDetalle,
@@ -58,6 +59,11 @@ const ejecucionCerradaOverrides = new Map<string, string>();
 const idempotencia = new Map<
   string,
   { otId: string; firma: string; respuesta: OTDetalle }
+>();
+const evidenciasPorEjecucion = new Map<string, Evidencia[]>();
+const idempotenciaEvidencias = new Map<
+  string,
+  { ejecucionId: string; firma: string; respuesta: Evidencia }
 >();
 
 function asString(value: unknown): string {
@@ -260,9 +266,13 @@ function ultimaEjecucion(otId: string): Ejecucion | null {
   todas.sort((a, b) => asNumber(b.numero_ejecucion, 0) - asNumber(a.numero_ejecucion, 0));
   const e = todas[0];
   const id = asString(e.id);
+  const evidenciasSeed = Array.isArray(e.evidencias)
+    ? (e.evidencias as Evidencia[])
+    : [];
   return {
     ...e,
     cerrada_en: ejecucionCerradaOverrides.get(id) ?? (e.cerrada_en ?? null),
+    evidencias: [...evidenciasSeed, ...(evidenciasPorEjecucion.get(id) ?? [])],
   } as Ejecucion;
 }
 
@@ -602,4 +612,118 @@ export function transicionarOtMock(
   const actualizado = toDetalle(seed, ot);
   idempotencia.set(idempotencyKey, { otId, firma, respuesta: actualizado });
   return { ok: true, status: 200, data: actualizado };
+}
+
+export type SubirEvidenciaMockInput = {
+  archivo: { nombre: string; mimeType: string; bytes: number } | null;
+  capturadaEn?: string | null;
+};
+
+function buscarEjecucionPorId(seed: SeedData, ejecucionId: string): Raw | null {
+  const delSeed = seed.ejecuciones.find((e) => asString(e.id) === ejecucionId);
+  if (delSeed) return delSeed;
+  for (const lista of ejecucionesCreadas.values()) {
+    const encontrada = lista.find((e) => asString(e.id) === ejecucionId);
+    if (encontrada) return encontrada;
+  }
+  return null;
+}
+
+export function subirEvidenciaMock(
+  ejecucionId: string,
+  perfil: Perfil,
+  idempotencyKey: string | null,
+  input: SubirEvidenciaMockInput
+): MockResult<Evidencia> {
+  if (
+    typeof idempotencyKey !== "string" ||
+    idempotencyKey.length < 8 ||
+    idempotencyKey.length > 128
+  ) {
+    return err(400, "bad_request", "Idempotency-Key es obligatorio (8..128 caracteres).");
+  }
+
+  const archivo = input?.archivo ?? null;
+  if (!archivo) {
+    return err(400, "bad_request", "archivo es requerido (multipart/form-data).");
+  }
+  if (
+    typeof archivo.bytes !== "number" ||
+    !Number.isFinite(archivo.bytes) ||
+    archivo.bytes <= 0 ||
+    !archivo.mimeType.startsWith("image/")
+  ) {
+    return err(400, "archivo_invalido", "El archivo debe ser una imagen válida y no vacía.");
+  }
+
+  const capturadaEn =
+    typeof input.capturadaEn === "string" && input.capturadaEn.trim()
+      ? input.capturadaEn.trim()
+      : null;
+  if (capturadaEn && Number.isNaN(Date.parse(capturadaEn))) {
+    return err(400, "bad_request", "capturada_en debe ser una fecha ISO válida.");
+  }
+
+  const seed = loadSeedData();
+  const ejecucion = buscarEjecucionPorId(seed, ejecucionId);
+  if (!ejecucion) {
+    return err(404, "no_encontrado", "Ejecución no encontrada.");
+  }
+
+  const otId = asString(ejecucion.ot_id);
+  const ot = seed.ordenes_trabajo.find((o) => asString(o.id) === otId);
+  if (!ot) {
+    return err(404, "no_encontrado", "OT de la ejecución no encontrada.");
+  }
+
+  if (perfil.rol !== "tecnico" || duenoPorOt(seed).get(otId) !== perfil.id) {
+    return err(403, "no_autorizado", "Solo el técnico dueño puede adjuntar evidencias a la ejecución.");
+  }
+
+  const cerradaEn = ejecucionCerradaOverrides.get(ejecucionId) ?? ejecucion.cerrada_en;
+  if (cerradaEn) {
+    return err(409, "ejecucion_cerrada", "La ejecución está cerrada y no admite nuevas evidencias.");
+  }
+
+  const firma = JSON.stringify({
+    nombre: archivo.nombre,
+    mimeType: archivo.mimeType,
+    bytes: archivo.bytes,
+    capturadaEn,
+  });
+  const previa = idempotenciaEvidencias.get(idempotencyKey);
+  if (previa) {
+    if (previa.ejecucionId !== ejecucionId || previa.firma !== firma) {
+      return err(409, "idempotencia_conflicto", "Idempotency-Key ya usada con otro contenido.");
+    }
+    return { ok: true, status: 200, data: previa.respuesta };
+  }
+
+  // Demo (design.md / ADR-0006): no hay compresión ni Storage real. Se registra solo
+  // la metadata en memoria con un storage_path lógico; la previsualización es local.
+  const ahora = new Date().toISOString();
+  const id = globalThis.crypto.randomUUID();
+  const subtipo = archivo.mimeType.split("/")[1]?.replace(/[^a-z0-9]/gi, "").toLowerCase();
+  const extension = subtipo || "jpg";
+  const evidencia: Evidencia = {
+    id,
+    ejecucion_id: ejecucionId,
+    storage_path: `mock/evidencias/${ejecucionId}/${id}.${extension}`,
+    mime_type: archivo.mimeType,
+    bytes: archivo.bytes,
+    capturada_en: capturadaEn ?? ahora,
+    subida_en: ahora,
+  };
+
+  evidenciasPorEjecucion.set(ejecucionId, [
+    ...(evidenciasPorEjecucion.get(ejecucionId) ?? []),
+    evidencia,
+  ]);
+  idempotenciaEvidencias.set(idempotencyKey, {
+    ejecucionId,
+    firma,
+    respuesta: evidencia,
+  });
+
+  return { ok: true, status: 201, data: evidencia };
 }

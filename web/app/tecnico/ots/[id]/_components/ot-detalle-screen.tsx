@@ -428,6 +428,7 @@ export function OtDetalleScreen({ otId, perfil }: Props) {
               key={`${detalle.id}-${detalle.ultima_ejecucion?.id ?? "sin-ejecucion"}`}
               ejecucion={detalle.ultima_ejecucion}
               plantillaChecklist={detalle.plantilla_checklist}
+              requiereFoto={detalle.tipo_servicio.requiere_foto ?? false}
             />
           ) : null}
 

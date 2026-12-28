@@ -1,9 +1,9 @@
 # Tasks: feat-ejecucion-conformidad
 
 ## 1. Ejecución
-- [ ] 1.1 Cargar datos de ejecución/checklist desde API y renderizar UI
-- [ ] 1.2 Mostrar estado "Guardado local" en la UI (autosave real con IndexedDB diferido)
-- [ ] 1.3 Implementar edición de checklist (incl. N/A con justificación) y campos de texto/mediciones
+- [x] 1.1 Cargar datos de ejecución/checklist desde API y renderizar UI
+- [x] 1.2 Mostrar estado "Guardado local" en la UI (autosave real con IndexedDB diferido)
+- [x] 1.3 Implementar edición de checklist (incl. N/A con justificación) y campos de texto/mediciones
 
 ## 2. Evidencias fotográficas
 - [ ] 2.1 Selección/captura de fotos y previsualización local (compresión real diferida)

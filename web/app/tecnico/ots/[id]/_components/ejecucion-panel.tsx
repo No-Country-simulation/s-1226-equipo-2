@@ -10,10 +10,12 @@ import type {
 } from "@/lib/api/openapi-types";
 import { formatFechaHora } from "@/lib/ots-ui";
 import { COLOR_SYNC, ETIQUETA_SYNC } from "@/lib/sync-ui";
+import { EvidenciasFotos } from "./evidencias-fotos";
 
 type Props = {
   ejecucion: Ejecucion | null;
   plantillaChecklist?: ChecklistItem[];
+  requiereFoto?: boolean;
 };
 
 type ItemApi = Partial<ChecklistRespuesta> & { item_id?: string };
@@ -114,7 +116,11 @@ function crearBorradorInicial(
   };
 }
 
-export function EjecucionPanel({ ejecucion, plantillaChecklist = [] }: Props) {
+export function EjecucionPanel({
+  ejecucion,
+  plantillaChecklist = [],
+  requiereFoto = false,
+}: Props) {
   const baseId = useId();
   const [borrador, setBorrador] = useState<BorradorLocal>(() =>
     crearBorradorInicial(ejecucion, plantillaChecklist)
@@ -516,6 +522,12 @@ export function EjecucionPanel({ ejecucion, plantillaChecklist = [] }: Props) {
           </ul>
         )}
       </div>
+
+      <EvidenciasFotos
+        ejecucionId={ejecucion?.id ?? null}
+        evidenciasIniciales={ejecucion?.evidencias ?? []}
+        requiereFoto={requiereFoto}
+      />
     </section>
   );
 }
