@@ -1,5 +1,7 @@
 > Documento de kickoff para el MVP (4 semanas). Va al grano: qué hay que construir, qué no, y las decisiones ya cerradas antes de codear.
 >
+> ⚠ **ADR-0006 (2026-12-19): backend actual = Java (Spring Boot), no Supabase.** Las referencias a Supabase (Auth, Postgres+RLS, Storage, RPC, `@supabase/ssr`) de este documento y de `Decisiones-MVP.md` describen la **fase diferida**. Ver `docs/adr/0006-backend-java-demo-mock.md`. Contrato vigente: `contract/openapi.yaml` 0.2.2.
+>
 > **Estado: alcance v2 congelado (2026-12-12).** Una sola **PWA Next.js** para técnico y admin; el backend sigue siendo Supabase. Se retira Flutter de la entrega. Registro completo en `Decisiones-MVP.md`; contrato y esquema en `contract/`.
 >
 > **Cubre una sola aplicación:** la PWA que ejecuta el técnico en campo y la vista de administración en desktop, con rutas y layouts por rol.

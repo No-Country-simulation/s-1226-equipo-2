@@ -1,14 +1,18 @@
 openapi: 3.1.0
 info:
   title: FieldFlow API
-  version: 0.2.1
+  version: 0.2.2
   license:
     name: Propietario — uso interno de la demo
     url: https://fieldflow.local/licencia
   description: |
     Contrato entre la PWA Next.js (técnico y admin) y la capa `/api/v1`.
 
-    **Estado:** contrato 0.2.1 (2026-12-19). Cierre de las ambigüedades §7 y
+    **Estado:** contrato 0.2.2 (2026-12-26). Correcciones de coherencia sobre
+    0.2.1 (2026-12-19): se agrega `GET /health`, se declaran roles por
+    endpoint, la conformidad la registra solo el admin y se alinea la prosa de
+    `reprogramar` a la matriz de `evento_transicion_valida` (no sale de
+    `pendiente_conformidad`). Cierra las ambigüedades §7 y
     §8.2 de `FieldFlow-Referencia.md` y adopción del acuerdo de equipo: el
     backend es **Java** y la PWA trabaja con un adaptador `mock`
     (`contract/seed.json`) mientras el API real no está lista. El adaptador
@@ -20,13 +24,14 @@ info:
     - Fechas en ISO-8601 UTC (`Z`). La PWA las muestra en hora local.
     - Toda transición es un comando con `estado_esperado`; si no coincide → `409`.
     - El evento debe corresponder al rol: los eventos de campo son del técnico
-      dueño; los de gestión son del admin.
+      dueño; los de gestión son del admin. El registro de conformidad
+      (`POST /ejecuciones/{id}/conformidad`) es del admin.
     - `Idempotency-Key` obligatorio en comandos (transiciones, evidencias, conformidad).
       El backend Java la persiste; el adaptador `mock` la simula en memoria.
     - El backend pone los timestamps; el cliente nunca los envía.
     - La conformidad es **dato**, no estado: se registra con
-      `POST /ejecuciones/{id}/conformidad`; el admin finaliza con el evento
-      `finalizar` o `cierre_sin_firma`.
+      `POST /ejecuciones/{id}/conformidad` (solo admin); el admin finaliza con
+      el evento `finalizar` o `cierre_sin_firma`.
     - Sesión por **cookie httpOnly** (`fieldflow_session`) gestionada por la PWA;
       el cliente nunca recibe tokens.
 
@@ -59,6 +64,25 @@ security:
   - cookieAuth: []
 
 paths:
+  /health:
+    get:
+      operationId: health
+      summary: Health check del backend (público)
+      description: Lo exige `tasks/TASK-feat-foundations.md`. No requiere sesión.
+      security: []
+      responses:
+        '200':
+          description: Servicio vivo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    examples: [ok]
+
   /auth/login:
     post:
       operationId: login
@@ -120,6 +144,7 @@ paths:
       operationId: listarMisOts
       tags: [ots]
       summary: OTs asignadas al técnico autenticado
+      x-rol: autenticado
       parameters:
         - name: desde
           in: query
@@ -152,6 +177,7 @@ paths:
       operationId: listarOts
       tags: [ots]
       summary: Listado de OTs para el área admin (todas las OTs visibles)
+      x-rol: admin
       parameters:
         - name: desde
           in: query
@@ -184,6 +210,7 @@ paths:
       operationId: crearOt
       tags: [ots]
       summary: Crea una OT y opcionalmente la asigna a un técnico (admin)
+      x-rol: admin
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -222,6 +249,8 @@ paths:
       operationId: obtenerOt
       tags: [ots]
       summary: Detalle completo de la OT
+      description: Ambos roles (admin y técnico dueño); ver diagrama-06.
+      x-rol: autenticado
       parameters:
         - $ref: '#/components/parameters/OtId'
       responses:
@@ -246,6 +275,10 @@ paths:
         append-only, la idempotencia y los efectos secundarios del evento:
         asignación/reasignación, reprogramación, creación de ejecución con
         snapshot de checklist, cierre de ejecución y actualización del equipo.
+
+        Roles por evento: `iniciar_viaje`, `iniciar_trabajo` y
+        `completar_trabajo` → técnico dueño; el resto → admin.
+      x-rol: evento_dependiente
       parameters:
         - $ref: '#/components/parameters/OtId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -291,6 +324,7 @@ paths:
       operationId: historialEquipo
       tags: [equipos]
       summary: Historial de intervenciones del equipo (solo lectura)
+      x-rol: autenticado
       parameters:
         - name: equipo_id
           in: path
@@ -317,6 +351,7 @@ paths:
       operationId: obtenerEjecucion
       tags: [ejecuciones]
       summary: Ejecución con checklist, notas y evidencias
+      x-rol: autenticado
       parameters:
         - $ref: '#/components/parameters/EjecucionId'
       responses:
@@ -336,6 +371,7 @@ paths:
         Solo se permite mientras la ejecución está abierta (`cerrada_en` null).
         Al completar el trabajo la ejecución se cierra y el autosave devuelve
         `409` para no alterar evidencia ya declarada.
+      x-rol: tecnico_dueno
       parameters:
         - $ref: '#/components/parameters/EjecucionId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -358,12 +394,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              example:
+                codigo: ejecucion_cerrada
+                mensaje: 'la ejecución ya está cerrada'
 
   /ejecuciones/{ejecucion_id}/evidencias:
     post:
       operationId: subirEvidencia
       tags: [ejecuciones]
       summary: Sube una foto de evidencia (multipart)
+      x-rol: tecnico_dueno
       parameters:
         - $ref: '#/components/parameters/EjecucionId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -411,10 +451,11 @@ paths:
       tags: [ejecuciones]
       summary: Registra la conformidad del cliente (dato, no cambia el estado)
       description: |
-        Persiste la firma (o la ausencia de firma) y el resultado. No ejecuta
-        una transición de estado: la OT debe estar en `pendiente_conformidad`.
-        El admin decide después con `finalizar`, `cierre_sin_firma`,
-        `rechazo_conformidad`, `reprogramar` o `cancelar`.
+        Solo el rol **admin**. Persiste la firma (o la ausencia de firma) y el
+        resultado. No ejecuta una transición de estado: la OT debe estar en
+        `pendiente_conformidad`. El admin decide después con `finalizar`,
+        `cierre_sin_firma`, `rechazo_conformidad` o `cancelar`.
+      x-rol: admin
       parameters:
         - $ref: '#/components/parameters/EjecucionId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -443,6 +484,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                ya_existe:
+                  value:
+                    codigo: conformidad_conflicto
+                    mensaje: 'ya existe conformidad para esta ejecución'
+                estado_incorrecto:
+                  value:
+                    codigo: conformidad_conflicto
+                    mensaje: 'la OT no está en pendiente_conformidad'
+                    estado_actual: en_ejecucion
         '403':
           $ref: '#/components/responses/Prohibido'
 
@@ -451,6 +502,10 @@ paths:
       operationId: listarCambiosSync
       tags: [sync]
       summary: 'Stretch: delta de cambios para cache local (no usado en el MVP)'
+      description: |
+        El backend Java actual responde `501` (stub intencional; ver
+        `contract/README.md`). La PWA no consume este endpoint en la demo.
+      x-rol: autenticado
       parameters:
         - name: since
           in: query
@@ -488,7 +543,8 @@ paths:
       description: |
         Operación de la demo con mocks: fuerza el reintento de un elemento de la
         cola de sincronización y devuelve su estado resultante. El backend Java
-        puede exponerla o sustituirla por su mecanismo de reintentos.
+        actual responde `404` (stub intencional; ver `contract/README.md`).
+      x-rol: autenticado
       parameters:
         - name: cambio_id
           in: path
@@ -731,7 +787,11 @@ components:
       type: object
       required: [estado_nuevo, evento, ocurrido_en]
       properties:
-        estado_anterior: { $ref: '#/components/schemas/OtEstado' }
+        estado_anterior:
+          oneOf:
+            - $ref: '#/components/schemas/OtEstado'
+            - type: 'null'
+          description: "'null' en el evento 'crear' (no había estado previo)"
         estado_nuevo: { $ref: '#/components/schemas/OtEstado' }
         evento: { type: string }
         motivo: { type: [string, 'null'] }
@@ -964,6 +1024,9 @@ components:
             - evidencia_incompleta
             - agenda_conflicto
             - idempotencia_conflicto
+            - conformidad_conflicto
+            - ejecucion_cerrada
+            - no_implementado
         mensaje: { type: string }
         estado_actual:
           $ref: '#/components/schemas/OtEstado'

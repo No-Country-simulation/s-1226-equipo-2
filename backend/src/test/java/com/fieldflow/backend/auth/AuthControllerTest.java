@@ -163,6 +163,8 @@ class AuthControllerTest {
         Cookie admin = loginCookie("admin@fieldflow.demo", "FieldFlow123!");
 
         mockMvc.perform(get("/ots").cookie(admin))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isArray())
+                .andExpect(jsonPath("$.page").value(1));
     }
 }

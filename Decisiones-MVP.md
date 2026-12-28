@@ -1,5 +1,12 @@
 # FieldFlow — Decisiones cerradas y alcance MVP
 
+> ⚠ **ADR-0006 (2026-12-19) supersede el backend de este documento para la entrega actual.**
+> Backend = **Java (Spring Boot)**, no Supabase. Auth = tabla `usuario` + Spring Session
+> (no `@supabase/ssr`). Storage real, RLS y RPC `transicionar_ot` = fase diferida;
+> la lógica de transiciones vive en Java. Secciones D1, D2 (mitad Supabase), D4 (mitad
+> Supabase), D5, D9, D17 (mitad supabase), D20 y §2.2 se leen como **fase post-demo**.
+> Fuente: `docs/adr/0006-backend-java-demo-mock.md`. Contrato vigente: `contract/openapi.yaml` 0.2.2.
+
 > Documento derivado de `FieldFlow-MVP.md` §6 y `FieldFlow-Referencia.md` §15.
 > Cierra las preguntas abiertas antes de fijar el alcance y empezar a codear el contrato.
 >

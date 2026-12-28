@@ -1,0 +1,39 @@
+meta {
+  name: 17 Ots crear
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/ots
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: smoke-crear-01
+}
+
+body:json {
+  {
+    "cliente_id": "00000000-0000-0000-0000-000000000101",
+    "sede_id": "00000000-0000-0000-0000-000000000201",
+    "equipo_id": "00000000-0000-0000-0000-000000000302",
+    "tipo_servicio_id": "00000000-0000-0000-0000-000000000401",
+    "prioridad": "media",
+    "descripcion": "Revisar bomba hidrulica de emergencia (smoke)",
+    "duracion_min": 120,
+    "ventana_inicio": "2027-01-10T14:00:00Z",
+    "ventana_fin": "2027-01-10T16:00:00Z"
+  }
+}
+
+script:post-response {
+  test("crear OT 201", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.estado).to.equal("pendiente");
+    expect(res.body.codigo).to.match(/^OT-\d{4}-\d{4}$/);
+    bru.setEnvVar("otNueva", res.body.id);
+  });
+}

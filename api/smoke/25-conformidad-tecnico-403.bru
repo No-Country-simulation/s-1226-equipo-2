@@ -1,0 +1,30 @@
+meta {
+  name: 25 Conformidad con tecnico 403
+  type: http
+  seq: 25
+}
+
+post {
+  url: {{baseUrl}}/ejecuciones/{{ejecucionId}}/conformidad
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: smoke-conformidad-tec-01
+}
+
+body:json {
+  {
+    "resultado": "conforme",
+    "firma_base64": "ZGVtbw=="
+  }
+}
+
+script:post-response {
+  test("tecnico no registra conformidad (403)", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body.codigo).to.equal("prohibido");
+  });
+}

@@ -1,0 +1,34 @@
+meta {
+  name: 22 Iniciar trabajo
+  type: http
+  seq: 22
+}
+
+post {
+  url: {{baseUrl}}/ots/{{otNueva}}/transiciones
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: smoke-trabajo-01
+}
+
+body:json {
+  {
+    "evento": "iniciar_trabajo",
+    "estado_esperado": "en_camino"
+  }
+}
+
+script:post-response {
+  test("iniciar trabajo crea ejecucion", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.estado).to.equal("en_ejecucion");
+    expect(res.body).to.have.property("ultima_ejecucion");
+    expect(res.body.ultima_ejecucion).to.have.property("id");
+    expect(res.body.ultima_ejecucion.checklist.length).to.be.at.least(1);
+    bru.setEnvVar("ejecucionId", res.body.ultima_ejecucion.id);
+  });
+}

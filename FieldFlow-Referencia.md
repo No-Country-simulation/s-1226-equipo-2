@@ -397,7 +397,7 @@ sequenceDiagram
 
 *Figura 4 — Flujo end-to-end entre administración, backend, técnico y cliente.*
 
-> **Regla de cierre:** “Registrar conformidad” solo persiste el dato; no mueve el estado. La OT permanece en `pendiente_conformidad` hasta que el admin ejecuta `finalizar` (o `cierre_sin_firma`/`rechazo_conformidad`/`reprogramar`/`cancelar`).
+> **Regla de cierre:** “Registrar conformidad” solo persiste el dato; no mueve el estado. La OT permanece en `pendiente_conformidad` hasta que el admin ejecuta `finalizar` (o `cierre_sin_firma`/`rechazo_conformidad`/`cancelar`). `reprogramar` no está disponible desde `pendiente_conformidad` (matriz `evento_transicion_valida` de `contract/schema.sql`).
 
 ## 10. Estrategia offline-first (PWA)
 
