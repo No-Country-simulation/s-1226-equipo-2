@@ -92,7 +92,10 @@ export function OtDetalleScreen({ otId, perfil }: Props) {
     estadoActual: string | null;
   } | null>(null);
   const [avisoExito, setAvisoExito] = useState<string | null>(null);
+  const [puertasCompletarCumplidas, setPuertasCompletarCumplidas] = useState(false);
   const idempotenciaRef = useRef<string | null>(null);
+  const confirmacionAccionRef = useRef<HTMLDivElement | null>(null);
+  const enfocarConfirmacionRef = useRef(false);
 
   useEffect(() => {
     let activo = true;
@@ -187,6 +190,19 @@ export function OtDetalleScreen({ otId, perfil }: Props) {
         )
       : [];
 
+  const puertasCompletarOk =
+    detalle?.estado === "en_ejecucion" &&
+    esDueno &&
+    puertasCompletarCumplidas;
+
+  useEffect(() => {
+    if (confirmando && enfocarConfirmacionRef.current) {
+      enfocarConfirmacionRef.current = false;
+      confirmacionAccionRef.current?.scrollIntoView({ block: "nearest" });
+      confirmacionAccionRef.current?.focus();
+    }
+  }, [confirmando]);
+
   function refrescarDetalle() {
     idempotenciaRef.current = null;
     setConflicto(null);
@@ -198,8 +214,24 @@ export function OtDetalleScreen({ otId, perfil }: Props) {
     setIntentos((n) => n + 1);
   }
 
+  function solicitarCompletarTrabajo() {
+    if (enviando !== null || !puertasCompletarOk) return;
+    setAccionError(null);
+    setConflicto(null);
+    setAvisoExito(null);
+    enfocarConfirmacionRef.current = true;
+    setConfirmando("completar_trabajo");
+  }
+
   async function ejecutarTransicion(evento: TransicionCampoEvento) {
     if (!detalle) return;
+    if (evento === "completar_trabajo" && !puertasCompletarOk) {
+      setConfirmando(null);
+      setAccionError(
+        "No se puede completar el trabajo: faltan cumplir las puertas (checklist 100% con justificación en N/A y al menos 1 nota u observación; las fotos no bloquean)."
+      );
+      return;
+    }
     setEnviando(evento);
     setAccionError(null);
     setConflicto(null);
@@ -375,7 +407,11 @@ export function OtDetalleScreen({ otId, perfil }: Props) {
               </p>
             ) : null}
             {!conflicto && confirmando ? (
-              <div className="space-y-2 rounded-lg border border-ff-border bg-ff-bg p-3 text-xs">
+              <div
+                ref={confirmacionAccionRef}
+                tabIndex={-1}
+                className="space-y-2 rounded-lg border border-ff-border bg-ff-bg p-3 text-xs"
+              >
                 <p className="font-semibold text-ff-text">
                   ¿Confirmás «{ETIQUETAS_TRANSICION[confirmando]}»?
                 </p>
@@ -404,21 +440,37 @@ export function OtDetalleScreen({ otId, perfil }: Props) {
               </div>
             ) : null}
             {!conflicto && !confirmando && accionesPermitidas.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {accionesPermitidas.map((evento) => (
-                  <button
-                    key={evento}
-                    type="button"
-                    disabled={enviando !== null}
-                    onClick={() => {
-                      if (evento === "completar_trabajo") setConfirmando(evento);
-                      else void ejecutarTransicion(evento);
-                    }}
-                    className="inline-flex h-10 items-center rounded-lg bg-ff-primary px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
-                  >
-                    {enviando === evento ? "Registrando..." : ETIQUETAS_TRANSICION[evento]}
-                  </button>
-                ))}
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  {accionesPermitidas.map((evento) => {
+                    const bloqueadoPorPuertas =
+                      evento === "completar_trabajo" && !puertasCompletarOk;
+                    return (
+                      <button
+                        key={evento}
+                        type="button"
+                        disabled={enviando !== null || bloqueadoPorPuertas}
+                        aria-describedby={
+                          bloqueadoPorPuertas ? "puertas-completar-ayuda" : undefined
+                        }
+                        onClick={() => {
+                          if (evento === "completar_trabajo") solicitarCompletarTrabajo();
+                          else void ejecutarTransicion(evento);
+                        }}
+                        className="inline-flex h-10 items-center rounded-lg bg-ff-primary px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                      >
+                        {enviando === evento ? "Registrando..." : ETIQUETAS_TRANSICION[evento]}
+                      </button>
+                    );
+                  })}
+                </div>
+                {detalle.estado === "en_ejecucion" && !puertasCompletarOk ? (
+                  <p id="puertas-completar-ayuda" className="text-xs text-ff-text-muted">
+                    Para habilitar «Completar trabajo» faltan puertas en el panel
+                    «Ejecución en campo»: checklist 100% (con justificación en cada N/A)
+                    y al menos 1 nota u observación. Las fotos no bloquean.
+                  </p>
+                ) : null}
               </div>
             ) : null}
           </Bloque>
@@ -429,6 +481,10 @@ export function OtDetalleScreen({ otId, perfil }: Props) {
               ejecucion={detalle.ultima_ejecucion}
               plantillaChecklist={detalle.plantilla_checklist}
               requiereFoto={detalle.tipo_servicio.requiere_foto ?? false}
+              enviandoCompletar={enviando === "completar_trabajo"}
+              bloqueadoAccion={enviando !== null || Boolean(conflicto)}
+              onCompletarTrabajo={solicitarCompletarTrabajo}
+              onPuertasChange={setPuertasCompletarCumplidas}
             />
           ) : null}
 

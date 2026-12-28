@@ -6,8 +6,8 @@
 - [x] 1.3 Implementar edición de checklist (incl. N/A con justificación) y campos de texto/mediciones
 
 ## 2. Evidencias fotográficas
-- [ ] 2.1 Selección/captura de fotos y previsualización local (compresión real diferida)
-- [ ] 2.2 Registro según `POST .../evidencias` (o endpoint del contrato) con estados de carga/error simulados
+- [x] 2.1 Selección/captura de fotos y previsualización local (compresión real diferida)
+- [x] 2.2 Registro según `POST .../evidencias` (o endpoint del contrato) con estados de carga/error simulados
 
 ## 3. Completar trabajo
 - [ ] 3.1 Validar puertas en cliente (checklist 100% + ≥1 nota/obs)

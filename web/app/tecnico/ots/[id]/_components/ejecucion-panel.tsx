@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type {
   ChecklistItem,
   ChecklistItemTipo,
@@ -10,12 +10,21 @@ import type {
 } from "@/lib/api/openapi-types";
 import { formatFechaHora } from "@/lib/ots-ui";
 import { COLOR_SYNC, ETIQUETA_SYNC } from "@/lib/sync-ui";
+import {
+  esItemChecklistValido,
+  esResultadoNa,
+  evaluarPuertasCompletarTrabajo,
+} from "@/lib/ejecucion-puertas";
 import { EvidenciasFotos } from "./evidencias-fotos";
 
 type Props = {
   ejecucion: Ejecucion | null;
   plantillaChecklist?: ChecklistItem[];
   requiereFoto?: boolean;
+  enviandoCompletar?: boolean;
+  bloqueadoAccion?: boolean;
+  onCompletarTrabajo?: () => void;
+  onPuertasChange?: (cumple: boolean) => void;
 };
 
 type ItemApi = Partial<ChecklistRespuesta> & { item_id?: string };
@@ -47,7 +56,7 @@ function normalizarTipo(tipo: unknown): ChecklistItemTipo {
 }
 
 function esNa(item: Pick<ChecklistRespuesta, "resultado">): boolean {
-  return (item.resultado ?? "").trim().toUpperCase() === "N/A";
+  return esResultadoNa(item.resultado);
 }
 
 function normalizarResultadoInicial(
@@ -71,11 +80,7 @@ function normalizarResultadoInicial(
 }
 
 function esItemCompleto(item: ChecklistRespuesta): boolean {
-  if (esNa(item)) return Boolean(item.observacion?.trim());
-  if (item.tipo === "numero") {
-    return typeof item.valor === "number" && Number.isFinite(item.valor);
-  }
-  return Boolean(item.resultado?.trim());
+  return esItemChecklistValido(item);
 }
 
 function normalizarItemApi(raw: ItemApi, index: number): ChecklistRespuesta {
@@ -120,6 +125,10 @@ export function EjecucionPanel({
   ejecucion,
   plantillaChecklist = [],
   requiereFoto = false,
+  enviandoCompletar = false,
+  bloqueadoAccion = false,
+  onCompletarTrabajo,
+  onPuertasChange,
 }: Props) {
   const baseId = useId();
   const [borrador, setBorrador] = useState<BorradorLocal>(() =>
@@ -195,8 +204,35 @@ export function EjecucionPanel({
     marcarGuardadoLocal();
   }
 
-  const completados = borrador.checklist.filter((item) => item.completado).length;
+  const puertas = evaluarPuertasCompletarTrabajo({
+    checklist: borrador.checklist,
+    notas: borrador.notas,
+    observaciones: borrador.observaciones,
+  });
+  const ejecucionAbierta = Boolean(ejecucion && !ejecucion.cerrada_en);
+  const motivosBloqueo = [...puertas.motivosBloqueo];
+  if (!ejecucion) {
+    motivosBloqueo.push(
+      "No hay una ejecución registrada en la API asociada a la OT; no se puede ejecutar completar_trabajo."
+    );
+  } else if (ejecucion.cerrada_en) {
+    motivosBloqueo.push("La ejecución ya está cerrada y no admite completar_trabajo.");
+  }
+
+  const cumplePuertasYContexto = puertas.cumple && ejecucionAbierta;
+  const puedeCompletar =
+    cumplePuertasYContexto &&
+    Boolean(onCompletarTrabajo) &&
+    !bloqueadoAccion &&
+    !enviandoCompletar;
+
+  useEffect(() => {
+    onPuertasChange?.(cumplePuertasYContexto);
+  }, [cumplePuertasYContexto, onPuertasChange]);
+
+  const completados = puertas.itemsCompletos;
   const tituloId = `${baseId}-titulo`;
+  const puertasResumenId = `${baseId}-puertas-resumen`;
 
   return (
     <section
@@ -528,6 +564,83 @@ export function EjecucionPanel({
         evidenciasIniciales={ejecucion?.evidencias ?? []}
         requiereFoto={requiereFoto}
       />
+
+      <div className="space-y-3 border-t border-ff-border pt-4">
+        <h3 className="text-sm font-semibold text-ff-text">
+          Puertas para completar trabajo
+        </h3>
+
+        <ul className="space-y-2 text-xs">
+          <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ff-border bg-ff-bg px-3 py-2">
+            <span className="text-ff-text">
+              Checklist 100% ({puertas.itemsCompletos} de {puertas.totalItems} ítems)
+            </span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                puertas.checklistOk
+                  ? "bg-[#DCFCE7] text-[#166534]"
+                  : "bg-[#FEF3C7] text-[#92400E]"
+              }`}
+            >
+              {puertas.checklistOk ? "Cumplida" : "Pendiente"}
+            </span>
+          </li>
+          <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ff-border bg-ff-bg px-3 py-2">
+            <span className="text-ff-text">
+              Al menos 1 nota u observación general
+            </span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                puertas.tieneNotaUObservacion
+                  ? "bg-[#DCFCE7] text-[#166534]"
+                  : "bg-[#FEF3C7] text-[#92400E]"
+              }`}
+            >
+              {puertas.tieneNotaUObservacion ? "Cumplida" : "Pendiente"}
+            </span>
+          </li>
+          <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ff-border bg-ff-bg px-3 py-2 text-ff-text-muted">
+            <span>Fotos de evidencia (recomendadas, en carga o con error)</span>
+            <span className="rounded-full bg-ff-surface-muted px-2 py-0.5 text-[11px] font-semibold text-ff-text-muted">
+              No bloquean
+            </span>
+          </li>
+        </ul>
+
+        <div id={puertasResumenId} className="space-y-1 text-xs" aria-live="polite">
+          {motivosBloqueo.length > 0 ? (
+            <ul className="list-disc space-y-0.5 pl-4 text-ff-text-muted">
+              {motivosBloqueo.map((motivo) => (
+                <li key={motivo}>{motivo}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="font-medium text-[#166534]">
+              Puertas cumplidas. Podés completar el trabajo y pasar a Pendiente
+              conformidad.
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <button
+            type="button"
+            disabled={!puedeCompletar}
+            aria-describedby={puertasResumenId}
+            onClick={() => {
+              if (puedeCompletar) onCompletarTrabajo?.();
+            }}
+            className="inline-flex h-10 items-center rounded-lg bg-ff-primary px-4 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {enviandoCompletar ? "Registrando..." : "Completar trabajo"}
+          </button>
+          <p className="text-[11px] text-ff-text-muted">
+            La transición <code className="font-ff-data">completar_trabajo</code> se
+            ejecuta y confirma desde «Acciones de campo», que gestiona errores, 409 y
+            refresco del detalle e historial.
+          </p>
+        </div>
+      </div>
     </section>
   );
 }
