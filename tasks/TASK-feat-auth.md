@@ -37,11 +37,11 @@ Implementar autenticación y control de acceso por rol (`admin` | `tecnico`) par
 
 ## Definición de hecho (DoD)
 > Backend: completado (2026-12-19), 10/10 tests OK. Ítems de UI/redirecciones dependen del front.
-- [ ] Login técnico redirige a experiencia técnico; login admin a admin.
-- [ ] Rutas protegidas bloquean acceso cruzado según política definida.
-- [ ] Sesión manejada por cookies httpOnly (verificado en devtools/comportamiento).
-- [ ] Logout invalida sesión y redirige a login.
-- [ ] `openspec validate feat-auth --strict` pasa (cuando el change esté completo/actualizado).
+- [ ] Login técnico redirige a experiencia técnico; login admin a admin. *(backend ✓: `POST /auth/login` + rol; falta UI)*
+- [ ] Rutas protegidas bloquean acceso cruzado según política definida. *(backend ✓: security 403/401; guardas front pendientes)*
+- [x] Sesión manejada por cookies httpOnly (verificado en devtools/comportamiento). *(backend ✓: cookie `fieldflow_session`)*
+- [ ] Logout invalida sesión y redirige a login. *(backend ✓: `POST /auth/logout` 204 invalida; redirección UI)*
+- [x] `openspec validate feat-auth --strict` pasa (cuando el change esté completo/actualizado).
 
 ## Notas / bloqueos
 - (Completar durante la tarea)

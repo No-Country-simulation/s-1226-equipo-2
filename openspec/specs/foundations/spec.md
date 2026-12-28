@@ -2,7 +2,11 @@
 
 ## Purpose
 
-TBD - created by archiving change feat-foundations. Update Purpose after archive.
+Establecer la base técnica compartida de la demo FieldFlow: scaffold `web/`
+Next.js con route groups por rol, endpoint de salud `/api/v1/health` y adaptador
+mock-first (`API_MODE=mock|remote`) que permite desarrollar pantallas contra
+`contract/seed.json` antes de integrar el backend Java, manteniendo
+`contract/openapi.yaml` como fuente de verdad.
 
 ## Requirements
 

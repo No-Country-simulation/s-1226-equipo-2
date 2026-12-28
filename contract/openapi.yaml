@@ -787,7 +787,11 @@ components:
       type: object
       required: [estado_nuevo, evento, ocurrido_en]
       properties:
-        estado_anterior: { $ref: '#/components/schemas/OtEstado' }
+        estado_anterior:
+          oneOf:
+            - $ref: '#/components/schemas/OtEstado'
+            - type: 'null'
+          description: "'null' en el evento 'crear' (no había estado previo)"
         estado_nuevo: { $ref: '#/components/schemas/OtEstado' }
         evento: { type: string }
         motivo: { type: [string, 'null'] }

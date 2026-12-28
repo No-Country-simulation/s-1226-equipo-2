@@ -40,10 +40,10 @@ Implementar la experiencia admin mínima: crear/asignar OTs, revisar evidencia/h
 
 ## Definición de hecho (DoD)
 > Backend (fase 2026-12-26): cubre `GET/POST /ots` con solapamiento 409 y eventos de gestión (motivos). Ítems de UI dependen del front.
-- [ ] Admin crea OT y asigna técnico con validación de solapamiento visible.
-- [ ] Admin puede ejecutar acciones de gestión permitidas con motivos correctos.
-- [ ] No se exponen acciones de campo del técnico al admin (según política del MVP).
-- [ ] `openspec validate feat-admin-ots --strict` pasa.
+- [ ] Admin crea OT y asigna técnico con validación de solapamiento visible. *(backend ✓: crear/asignar + 409 `agenda_conflicto`; falta feedback UI)*
+- [x] Admin puede ejecutar acciones de gestión permitidas con motivos correctos. *(backend ✓ 2026-12-26)*
+- [x] No se exponen acciones de campo del técnico al admin (según política del MVP). *(backend ✓: 403 `prohibido`)*
+- [x] `openspec validate feat-admin-ots --strict` pasa.
 
 ## Notas / bloqueos
 - (Completar durante la tarea)
