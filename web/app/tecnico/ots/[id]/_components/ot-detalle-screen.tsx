@@ -27,6 +27,7 @@ import {
   formatVentana,
   prioridadBadgeClass,
 } from "@/lib/ots-ui";
+import { EjecucionPanel } from "./ejecucion-panel";
 
 type Props = { otId: string; perfil: Perfil };
 
@@ -421,6 +422,14 @@ export function OtDetalleScreen({ otId, perfil }: Props) {
               </div>
             ) : null}
           </Bloque>
+
+          {detalle.estado === "en_ejecucion" && esDueno ? (
+            <EjecucionPanel
+              key={`${detalle.id}-${detalle.ultima_ejecucion?.id ?? "sin-ejecucion"}`}
+              ejecucion={detalle.ultima_ejecucion}
+              plantillaChecklist={detalle.plantilla_checklist}
+            />
+          ) : null}
 
           <Bloque titulo="Servicio y ventana">
             <p className="text-sm font-semibold text-ff-text">{detalle.tipo_servicio.nombre}</p>
