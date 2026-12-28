@@ -4,11 +4,17 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { Evidencia } from "@/lib/api/openapi-types";
 import {
-  ApiHttpError,
   generateIdempotencyKey,
   subirEvidencia,
 } from "@/lib/api/ots-tecnico-client";
 import { COLOR_SYNC } from "@/lib/sync-ui";
+import {
+  MENSAJE_SIN_EJECUCION,
+  mensajeErrorSubida,
+  normalizarEjecucionId,
+  normalizarMimeType,
+  validarArchivoEvidencia,
+} from "@/lib/evidencias-imagen";
 
 type Props = {
   ejecucionId: string | null;
@@ -33,7 +39,6 @@ type FotoItem = {
 };
 
 const DELAY_CARGA_SIMULADO_MS = 650;
-const EXT_IMAGEN_RE = /\.(jpe?g|png|webp|gif|heic|heif|bmp|avif)$/i;
 
 const ESTADO_VISUAL: Record<
   EstadoFoto,
@@ -58,10 +63,6 @@ const ESTADO_VISUAL: Record<
     punto: COLOR_SYNC.error.punto,
   },
 };
-
-function esArchivoImagen(file: File): boolean {
-  return file.type.startsWith("image/") || (!file.type && EXT_IMAGEN_RE.test(file.name));
-}
 
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "—";
@@ -110,14 +111,21 @@ export function EvidenciasFotos({
   const mountedRef = useRef(true);
 
   useEffect(() => {
+    // StrictMode (dev) corre setup -> cleanup -> setup sobre los mismos refs:
+    // hay que volver a activar mountedRef en cada setup.
+    mountedRef.current = true;
     const urls = previewUrlsRef.current;
     const controllers = controllersRef.current;
+    const archivos = archivosRef.current;
     return () => {
       mountedRef.current = false;
       for (const controller of controllers.values()) controller.abort();
       controllers.clear();
-      for (const url of urls) URL.revokeObjectURL(url);
+      for (const url of urls) {
+        if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+      }
       urls.clear();
+      archivos.clear();
     };
   }, []);
 
@@ -136,6 +144,13 @@ export function EvidenciasFotos({
     actualizarFoto(foto.localId, { estado: "subiendo", errorMensaje: undefined });
 
     try {
+      const ejecucionActual = normalizarEjecucionId(ejecucionId);
+      if (!ejecucionActual) {
+        // Sin ejecucion.id no hay a dónde enviar: aviso inmediato sin esperar el delay ni llamar fetch.
+        setErrorSeleccion(MENSAJE_SIN_EJECUCION);
+        throw new Error(MENSAJE_SIN_EJECUCION);
+      }
+
       // Estado de carga simulado y visible (compresión y subida real diferidas).
       await esperar(DELAY_CARGA_SIMULADO_MS);
       if (controller.signal.aborted || !mountedRef.current) return;
@@ -146,18 +161,12 @@ export function EvidenciasFotos({
         );
       }
 
-      if (!ejecucionId) {
-        throw new Error(
-          "No hay ejecución registrada en la API (sin ejecucion_id). La foto solo tiene previsualización local en memoria."
-        );
-      }
-
       const file = archivosRef.current.get(foto.localId);
       if (!file) {
         throw new Error("El archivo local ya no está disponible para reintentar.");
       }
 
-      const evidencia = await subirEvidencia(ejecucionId, file, {
+      const evidencia = await subirEvidencia(ejecucionActual, file, {
         capturadaEn: foto.capturadaEn,
         idempotencyKey: foto.idempotencyKey,
         signal: controller.signal,
@@ -169,15 +178,14 @@ export function EvidenciasFotos({
         evidencia,
         errorMensaje: undefined,
       });
+      setErrorSeleccion((prev) => (prev === MENSAJE_SIN_EJECUCION ? null : prev));
     } catch (error) {
       if (controller.signal.aborted || !mountedRef.current) return;
-      const mensaje =
-        error instanceof ApiHttpError
-          ? error.message
-          : error instanceof Error
-            ? error.message
-            : "No se pudo registrar la evidencia.";
-      actualizarFoto(foto.localId, { estado: "error", errorMensaje: mensaje });
+      if (error instanceof Error && error.name === "AbortError") return;
+      actualizarFoto(foto.localId, {
+        estado: "error",
+        errorMensaje: mensajeErrorSubida(error),
+      });
     } finally {
       if (controllersRef.current.get(foto.localId) === controller) {
         controllersRef.current.delete(foto.localId);
@@ -186,16 +194,18 @@ export function EvidenciasFotos({
   }
 
   function onSeleccionarArchivos(event: ChangeEvent<HTMLInputElement>) {
-    const lista = event.target.files;
+    // event.target.files es un FileList vivo: hay que copiarlo a array ANTES de limpiar value.
+    const archivosSeleccionados = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (!lista || lista.length === 0) return;
+    if (archivosSeleccionados.length === 0) return;
 
-    const rechazados: string[] = [];
+    const mensajesRechazo: string[] = [];
     const nuevas: FotoItem[] = [];
 
-    for (const file of Array.from(lista)) {
-      if (!esArchivoImagen(file) || file.size <= 0) {
-        rechazados.push(file.name || "archivo sin nombre");
+    for (const file of archivosSeleccionados) {
+      const validacion = validarArchivoEvidencia(file);
+      if (!validacion.ok) {
+        mensajesRechazo.push(validacion.mensaje);
         continue;
       }
       const localId = generateIdempotencyKey();
@@ -206,7 +216,7 @@ export function EvidenciasFotos({
         localId,
         nombreArchivo: file.name || "foto.jpg",
         bytes: file.size,
-        mimeType: file.type || "image/jpeg",
+        mimeType: normalizarMimeType(file.type) || "image/jpeg",
         previewUrl,
         capturadaEn: new Date().toISOString(),
         estado: "subiendo",
@@ -216,9 +226,7 @@ export function EvidenciasFotos({
     }
 
     setErrorSeleccion(
-      rechazados.length > 0
-        ? `Se omitieron archivos que no son imágenes válidas: ${rechazados.join(", ")}.`
-        : null
+      mensajesRechazo.length > 0 ? mensajesRechazo.join(" ") : null
     );
 
     if (nuevas.length > 0) {
