@@ -10,8 +10,8 @@
 - [x] 2.2 Registro según `POST .../evidencias` (o endpoint del contrato) con estados de carga/error simulados
 
 ## 3. Completar trabajo
-- [ ] 3.1 Validar puertas en cliente (checklist 100% + ≥1 nota/obs)
-- [ ] 3.2 Ejecutar `completar_trabajo` vía transición API y manejar errores/409
+- [x] 3.1 Validar puertas en cliente (checklist 100% + ≥1 nota/obs)
+- [x] 3.2 Ejecutar `completar_trabajo` vía transición API y manejar errores/409
 
 ## 4. Conformidad
 - [ ] 4.1 Formulario de conformidad (nombre, cargo, comentario, resultado)

@@ -28,6 +28,7 @@ import {
   prioridadBadgeClass,
 } from "@/lib/ots-ui";
 import { EjecucionPanel } from "./ejecucion-panel";
+import { ConformidadPanel } from "./conformidad-panel";
 
 type Props = { otId: string; perfil: Perfil };
 
@@ -485,6 +486,20 @@ export function OtDetalleScreen({ otId, perfil }: Props) {
               bloqueadoAccion={enviando !== null || Boolean(conflicto)}
               onCompletarTrabajo={solicitarCompletarTrabajo}
               onPuertasChange={setPuertasCompletarCumplidas}
+            />
+          ) : null}
+
+          {detalle.estado === "pendiente_conformidad" ? (
+            <ConformidadPanel
+              key={`conformidad-${detalle.id}-${detalle.ultima_ejecucion?.id ?? "sin-ejecucion"}`}
+              otId={detalle.id}
+              otCodigo={detalle.codigo}
+              estadoOt={detalle.estado}
+              ejecucion={detalle.ultima_ejecucion}
+              clienteNombre={detalle.cliente.nombre}
+              puedeRegistrar={esDueno}
+              bloqueado={enviando !== null}
+              onDetalleActualizado={setDetalle}
             />
           ) : null}
 
