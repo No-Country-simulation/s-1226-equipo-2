@@ -641,7 +641,7 @@ components:
     SyncEstado:
       type: string
       description: Estado de sincronización local (lo calcula la PWA, no el backend)
-      enum: [guardado_local, enviando, sincronizado, error]
+      enum: [guardado_local, pendiente, enviando, sincronizando, sincronizado, error]
 
     Perfil:
       type: object

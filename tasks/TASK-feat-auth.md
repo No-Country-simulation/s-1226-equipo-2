@@ -36,12 +36,12 @@ Implementar autenticación y control de acceso por rol (`admin` | `tecnico`) par
 - Documentación breve en `README.md` o sección de `web/` si aplica (env vars, cómo probar).
 
 ## Definición de hecho (DoD)
-> Backend: completado (2026-12-19), 10/10 tests OK. Ítems de UI/redirecciones dependen del front.
-- [ ] Login técnico redirige a experiencia técnico; login admin a admin. *(backend ✓: `POST /auth/login` + rol; falta UI)*
-- [ ] Rutas protegidas bloquean acceso cruzado según política definida. *(backend ✓: security 403/401; guardas front pendientes)*
-- [x] Sesión manejada por cookies httpOnly (verificado en devtools/comportamiento). *(backend ✓: cookie `fieldflow_session`)*
-- [ ] Logout invalida sesión y redirige a login. *(backend ✓: `POST /auth/logout` 204 invalida; redirección UI)*
+- [x] Login técnico redirige a experiencia técnico; login admin a admin.
+- [x] Rutas protegidas bloquean acceso cruzado según política definida.
+- [x] Sesión manejada por cookies httpOnly (verificado en devtools/comportamiento).
+- [x] Logout invalida sesión y redirige a login.
 - [x] `openspec validate feat-auth --strict` pasa (cuando el change esté completo/actualizado).
 
 ## Notas / bloqueos
-- (Completar durante la tarea)
+- Cerrado 2026-12-23: login verificado manualmente en local con usuarios demo del seed; `typecheck`, `lint` y `openspec validate feat-auth --strict` en verde.
+- En `API_MODE=remote` los handlers devuelven `501 remote_no_implementado` hasta integrar la sesión emitida por el backend Java (fuera de alcance de esta feature).
