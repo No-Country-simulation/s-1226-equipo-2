@@ -14,11 +14,11 @@
 - [x] 3.2 Ejecutar `completar_trabajo` vía transición API y manejar errores/409
 
 ## 4. Conformidad
-- [ ] 4.1 Formulario de conformidad (nombre, cargo, comentario, resultado)
-- [ ] 4.2 Firma en canvas y generación de PNG
-- [ ] 4.3 Envío a `POST .../conformidad` y confirmación en UI
+- [x] 4.1 Formulario de conformidad (nombre, cargo, comentario, resultado)
+- [x] 4.2 Firma en canvas y generación de PNG
+- [x] 4.3 Envío a `POST .../conformidad` y confirmación en UI
 
 ## 5. Validación
-- [ ] 5.1 Probar flujo completo: ejecución → completar → conformidad (online)
-- [ ] 5.2 Verificar que conformidad no cambia estado
-- [ ] 5.3 Ejecutar `openspec validate feat-ejecucion-conformidad --strict`
+- [x] 5.1 Probar flujo completo: ejecución → completar → conformidad (online)
+- [x] 5.2 Verificar que conformidad no cambia estado
+- [x] 5.3 Ejecutar `openspec validate feat-ejecucion-conformidad --strict`
