@@ -22,7 +22,7 @@
       "password": "FieldFlow123!",
       "perfil": {
         "id": "00000000-0000-0000-0000-000000000502",
-        "nombre": "Carlos MÃ©ndez",
+        "nombre": "Carlos Méndez",
         "rol": "tecnico",
         "telefono": "+57 300 000 0002"
       }
@@ -33,7 +33,7 @@
       "password": "FieldFlow123!",
       "perfil": {
         "id": "00000000-0000-0000-0000-000000000503",
-        "nombre": "Andrea RÃ­os",
+        "nombre": "Andrea Ríos",
         "rol": "tecnico",
         "telefono": "+57 300 000 0003"
       }
@@ -43,13 +43,13 @@
     {
       "id": "00000000-0000-0000-0000-000000000101",
       "nombre": "Hotel Aurora",
-      "contacto": "LucÃ­a Pardo",
+      "contacto": "Lucía Pardo",
       "telefono": "+57 601 555 0101",
       "email": "operaciones@hotelaurora.demo"
     },
     {
       "id": "00000000-0000-0000-0000-000000000102",
-      "nombre": "ClÃ­nica San Rafael",
+      "nombre": "Clínica San Rafael",
       "contacto": "Jorge Nieto",
       "telefono": "+57 601 555 0102",
       "email": "mantenimiento@clinicasanrafael.demo"
@@ -61,17 +61,17 @@
       "cliente_id": "00000000-0000-0000-0000-000000000101",
       "nombre": "Torre Norte",
       "direccion": "Calle 93 #15-20",
-      "referencia": "RecepciÃ³n en el lobby, pedir llave de cuarto tÃ©cnico",
-      "ciudad": "BogotÃ¡",
+      "referencia": "Recepción en el lobby, pedir llave de cuarto técnico",
+      "ciudad": "Bogotá",
       "zona_horaria": "America/Bogota"
     },
     {
       "id": "00000000-0000-0000-0000-000000000202",
       "cliente_id": "00000000-0000-0000-0000-000000000101",
       "nombre": "Sede Campestre",
-      "direccion": "Km 4 vÃ­a La Calera",
-      "referencia": "PortÃ³n negro, anunciarse en caseta",
-      "ciudad": "BogotÃ¡",
+      "direccion": "Km 4 vía La Calera",
+      "referencia": "Portón negro, anunciarse en caseta",
+      "ciudad": "Bogotá",
       "zona_horaria": "America/Bogota"
     },
     {
@@ -80,7 +80,7 @@
       "nombre": "Urgencias",
       "direccion": "Carrera 7 #80-15",
       "referencia": "Ingreso por puerta de servicios",
-      "ciudad": "BogotÃ¡",
+      "ciudad": "Bogotá",
       "zona_horaria": "America/Bogota"
     }
   ],
@@ -97,7 +97,7 @@
     {
       "id": "00000000-0000-0000-0000-000000000302",
       "sede_id": "00000000-0000-0000-0000-000000000201",
-      "nombre": "Bomba hidrÃ¡ulica",
+      "nombre": "Bomba hidráulica",
       "marca": "Grundfos",
       "modelo": "CR 15-5",
       "numero_serie": "GR-CR-2231",
@@ -115,7 +115,7 @@
     {
       "id": "00000000-0000-0000-0000-000000000304",
       "sede_id": "00000000-0000-0000-0000-000000000203",
-      "nombre": "Planta elÃ©ctrica",
+      "nombre": "Planta eléctrica",
       "marca": "Caterpillar",
       "modelo": "DE-150",
       "numero_serie": "CAT-150-4412",
@@ -134,7 +134,7 @@
     {
       "id": "00000000-0000-0000-0000-000000000402",
       "codigo": "PREVENTIVO",
-      "nombre": "InspecciÃ³n preventiva",
+      "nombre": "Inspección preventiva",
       "duracion_estimada_min": 60,
       "requiere_foto": true,
       "requiere_firma": true
@@ -158,17 +158,17 @@
         },
         {
           "id": "item_3",
-          "etiqueta": "Medir voltaje de operaciÃ³n",
+          "etiqueta": "Medir voltaje de operación",
           "tipo": "numero"
         },
         {
           "id": "item_4",
-          "etiqueta": "Probar funcionamiento tras intervenciÃ³n",
+          "etiqueta": "Probar funcionamiento tras intervención",
           "tipo": "booleano"
         },
         {
           "id": "item_5",
-          "etiqueta": "Limpiar y dejar Ã¡rea de trabajo",
+          "etiqueta": "Limpiar y dejar área de trabajo",
           "tipo": "booleano"
         }
       ]
@@ -180,12 +180,12 @@
       "items": [
         {
           "id": "item_1",
-          "etiqueta": "InspecciÃ³n visual sin novedades",
+          "etiqueta": "Inspección visual sin novedades",
           "tipo": "booleano"
         },
         {
           "id": "item_2",
-          "etiqueta": "Registrar horÃ³metro",
+          "etiqueta": "Registrar horómetro",
           "tipo": "numero"
         },
         {
@@ -211,7 +211,7 @@
       "tipo_servicio_id": "00000000-0000-0000-0000-000000000401",
       "prioridad": "alta",
       "estado": "asignada",
-      "descripcion": "Ascensor se detiene entre pisos 3 y 4. Reportado por recepciÃ³n.",
+      "descripcion": "Ascensor se detiene entre pisos 3 y 4. Reportado por recepción.",
       "ventana_inicio": "2026-12-10T14:00:00Z",
       "ventana_fin": "2026-12-10T16:00:00Z",
       "duracion_min": 120
@@ -225,7 +225,7 @@
       "tipo_servicio_id": "00000000-0000-0000-0000-000000000402",
       "prioridad": "critica",
       "estado": "en_ejecucion",
-      "descripcion": "InspecciÃ³n de planta elÃ©ctrica por corte de energÃ­a en urgencias.",
+      "descripcion": "Inspección de planta eléctrica por corte de energía en urgencias.",
       "ventana_inicio": "2026-12-10T12:00:00Z",
       "ventana_fin": "2026-12-10T13:30:00Z",
       "duracion_min": 90
@@ -365,7 +365,7 @@
       "numero_ejecucion": 1,
       "iniciada_en": "2026-12-10T12:15:00Z",
       "cerrada_en": null,
-      "notas": "Se revisÃ³ nivel de aceite y baterÃ­a.",
+      "notas": "Se revisó nivel de aceite y batería.",
       "observaciones": "Planta arranca sin novedad.",
       "mediciones": [
         {
@@ -377,7 +377,7 @@
       "checklist": [
         {
           "id": "item_1",
-          "etiqueta": "InspecciÃ³n visual sin novedades",
+          "etiqueta": "Inspección visual sin novedades",
           "tipo": "booleano",
           "resultado": "si",
           "valor": null,
@@ -386,7 +386,7 @@
         },
         {
           "id": "item_2",
-          "etiqueta": "Registrar horÃ³metro",
+          "etiqueta": "Registrar horómetro",
           "tipo": "numero",
           "resultado": "1250",
           "valor": 1250,
@@ -406,7 +406,7 @@
           "id": "item_4",
           "etiqueta": "Anotar recomendaciones",
           "tipo": "texto",
-          "resultado": "Cambiar filtro en prÃ³ximo servicio",
+          "resultado": "Cambiar filtro en próximo servicio",
           "valor": null,
           "observacion": null,
           "completado": true
@@ -422,7 +422,7 @@
       "numero_ejecucion": 1,
       "iniciada_en": "2026-12-09T19:20:00Z",
       "cerrada_en": "2026-12-09T20:30:00Z",
-      "notas": "Se ajustÃ³ guÃ­a de puerta y se lubricÃ³ mecanismo.",
+      "notas": "Se ajustó guía de puerta y se lubricó mecanismo.",
       "observaciones": "Cliente reporta funcionamiento normal.",
       "mediciones": [
         {
@@ -452,7 +452,7 @@
         },
         {
           "id": "item_3",
-          "etiqueta": "Medir voltaje de operaciÃ³n",
+          "etiqueta": "Medir voltaje de operación",
           "tipo": "numero",
           "resultado": "219",
           "valor": 219,
@@ -461,7 +461,7 @@
         },
         {
           "id": "item_4",
-          "etiqueta": "Probar funcionamiento tras intervenciÃ³n",
+          "etiqueta": "Probar funcionamiento tras intervención",
           "tipo": "booleano",
           "resultado": "si",
           "valor": null,
@@ -470,7 +470,7 @@
         },
         {
           "id": "item_5",
-          "etiqueta": "Limpiar y dejar Ã¡rea de trabajo",
+          "etiqueta": "Limpiar y dejar área de trabajo",
           "tipo": "booleano",
           "resultado": "si",
           "valor": null,
@@ -481,7 +481,7 @@
       "evidencias": [],
       "conformidad": {
         "id": "00000000-0000-0000-0000-000000000a01",
-        "firmante_nombre": "LucÃ­a Pardo",
+        "firmante_nombre": "Lucía Pardo",
         "firmante_cargo": "Jefa de operaciones",
         "resultado": "conforme_con_observaciones",
         "comentario": "Se recomienda revisar la puerta cada 6 meses.",
