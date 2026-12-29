@@ -22,7 +22,7 @@ en los changes `feat-*`.
 | Entender el porqué de una decisión | `docs/adr/` (ADR-0006 = acuerdo actual) |
 | Ver el análisis y los diagramas | `FieldFlow-Referencia.md` (o el PDF) |
 | Saber qué faltaba para arrancar | `PENDIENTES-ALCANCE-V2.md` (histórico) |
-| Construir la PWA | `web/README.md` + `openspec/changes/mvp-v1/` + `design/` |
+| Construir la PWA | `web/README.md` + `openspec/changes/archive/2026-12-29-mvp-v1/` + `design/` |
 
 ## Estructura
 
@@ -49,7 +49,7 @@ en los changes `feat-*`.
 
 ## Trabajo en equipo con OpenSpec
 
-- **`openspec/changes/mvp-v1/` = referencia global (no asignar como tarea suelta).** Contiene la visión integral del MVP, diseño/decisiones de contexto y el conjunto de specs. Úsalo para entender el todo y para coherencia; no es donde cada persona “toma una feature” para implementar de forma aislada.
+- **`openspec/changes/archive/2026-12-29-mvp-v1/` = referencia global (no asignar como tarea suelta).** Contiene la visión integral del MVP, diseño/decisiones de contexto y el conjunto de specs. Úsalo para entender el todo y para coherencia; no es donde cada persona “toma una feature” para implementar de forma aislada.
 - **`openspec/changes/feat-*` = unidades de trabajo asignables.** Cada integrante toma **un solo** change asignado (o los indicados) y trabaja ahí:
   - `feat-auth` (auth/sesión/roles)
   - `feat-ots-tecnico` (técnico: Mis OTs, detalle, transiciones de campo)

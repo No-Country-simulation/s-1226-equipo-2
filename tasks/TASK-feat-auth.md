@@ -17,7 +17,7 @@ Implementar autenticación y control de acceso por rol (`admin` | `tecnico`) par
 - `README.md` (sección “Trabajo en equipo con OpenSpec”)
 - `Decisiones-MVP.md` (D1, D4, D5, D16, D17)
 - `contract/openapi.yaml` (endpoints auth)
-- `openspec/changes/mvp-v1/design.md` (contexto global)
+- `openspec/changes/archive/2026-12-29-mvp-v1/design.md` (contexto global)
 
 ## Alcance (resumen)
 - Login/logout y sesión actual según contrato.

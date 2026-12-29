@@ -51,7 +51,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Valida respuestas del backend contra contract/openapi.yaml (0.2.2).
- * Corresponde al item 10.2 de openspec/changes/mvp-v1 (tests de contrato).
+ * Corresponde al item 10.2 de openspec/changes/archive/2026-12-29-mvp-v1 (tests de contrato).
  */
 @SpringBootTest
 @AutoConfigureMockMvc

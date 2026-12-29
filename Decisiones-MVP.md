@@ -130,5 +130,5 @@ Recurrencias (RF-09), editor de plantillas, dashboards/KPIs, reportes, notificac
 | `contract/schema.sql` + `seed.sql` | Ejecutados en Postgres 15 limpio; 3 OTs sembradas |
 | Reglas de transición | Probadas: 409 por `estado_esperado`, motivo obligatorio, append-only, solapamiento |
 | `docs/adr/0001..0005` | Contrato, auth, offline, storage y PWA |
-| `AGENTS.md` + `openspec/changes/mvp-v1` | Constitución y cambio `mvp-v1` (specs EARS, design, tasks) — pendiente 13-dic |
+| `AGENTS.md` + `openspec/changes/archive/2026-12-29-mvp-v1` | Constitución y cambio `mvp-v1` (specs EARS, design, tasks) — pendiente 13-dic |
 | `design/fieldflow.pen` | Wireframes de las pantallas técnico y admin — pendiente 13-dic |

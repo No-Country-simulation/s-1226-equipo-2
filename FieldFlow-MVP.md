@@ -251,7 +251,7 @@ Cerradas el 2026-12-10 y actualizadas el 2026-12-12 (alcance v2). El registro co
 | `docs/adr/0001..0005` | Contrato, auth, offline, storage y PWA |
 | `Decisiones-MVP.md` | D1–D26 + alcance final v2 |
 | `design/fieldflow.pen` | Wireframes técnico + admin (Pen.dev) — pendiente 13-dic |
-| `openspec/changes/mvp-v1` | Specs EARS, design y tasks para arrancar el lunes — pendiente 13-dic |
+| `openspec/changes/archive/2026-12-29-mvp-v1` | Specs EARS, design y tasks para arrancar el lunes — pendiente 13-dic |
 | `diagramas/` | DER, estados, flujos y arquitectura (PNG + Mermaid) |
 
 **Verificado:** `schema.sql` + `seed.sql` corren en Postgres 15 limpio; probados transición válida, conflicto 409, motivo obligatorio, historial inmutable y solapamiento de agenda.

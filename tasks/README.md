@@ -27,4 +27,4 @@ Este directorio contiene un archivo de tarea **por cada change** `feat-*` para a
 2. La persona debe leer primero: `README.md`, `web/README.md`, `docs/adr/0006-backend-java-demo-mock.md`, `contract/openapi.yaml`, `design/wireframes-mvp.md` y luego el change asignado en `openspec/changes/<feat-*>/`.
 3. Al finalizar, validar: `openspec validate <feat-*> --strict`.
 
-> Contexto global: `openspec/changes/mvp-v1/` es referencia (no reemplaza el trabajo del `feat-*` asignado).
+> Contexto global: `openspec/changes/archive/2026-12-29-mvp-v1/` es referencia (no reemplaza el trabajo del `feat-*` asignado).
