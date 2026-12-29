@@ -33,7 +33,7 @@ Con esto se puede **aprobar** el proyecto. Todavía no se puede **ejecutar** sin
 |---|---|---|---|---|
 | P0-01 | Constitución | `AGENTS.md` | Stack, estructura, boundaries, comandos de verificación | 1 h |
 | P0-02 | OpenSpec listo | `openspec/` | OpenSpec 2.4.0 inicializado, scope project | 0,5 h |
-| P0-03 | Propuesta | `openspec/changes/mvp-v1/proposal.md` | Problema, actores, alcance, no-goals, riesgos | 1,5 h |
+| P0-03 | Propuesta | `openspec/changes/archive/2026-12-29-mvp-v1/proposal.md` | Problema, actores, alcance, no-goals, riesgos | 1,5 h |
 | P0-04 | Spec auth | `.../specs/auth/spec.md` | US + EARS + escenarios | 0,5 h |
 | P0-05 | Spec work-orders | `.../specs/work-orders/spec.md` | US + EARS + escenarios | 0,5 h |
 | P0-06 | Spec work-order-detail | `.../specs/work-order-detail/spec.md` | US + EARS + escenarios | 0,5 h |
@@ -42,7 +42,7 @@ Con esto se puede **aprobar** el proyecto. Todavía no se puede **ejecutar** sin
 | P0-09 | Spec conformity | `.../specs/conformity/spec.md` | US + EARS + escenarios | 0,5 h |
 | P0-10 | Spec offline | `.../specs/offline/spec.md` | US + EARS + escenarios | 1 h |
 | P0-11 | Spec admin-closure | `.../specs/admin-closure/spec.md` | US + EARS + escenarios | 0,5 h |
-| P0-12 | Diseño técnico | `openspec/changes/mvp-v1/design.md` | Rutas, API, auth, IndexedDB/outbox, RLS, tokens UI | 2 h |
+| P0-12 | Diseño técnico | `openspec/changes/archive/2026-12-29-mvp-v1/design.md` | Rutas, API, auth, IndexedDB/outbox, RLS, tokens UI | 2 h |
 | P0-13 | Tareas | `.../tasks.md` | Tareas atómicas con archivos y verificación | 2 h |
 | P0-14 | Pantallas | `design/fieldflow.pen` | 10 frames con la paleta del PDF | 3 h |
 | P0-15 | Trazabilidad | sección de `design.md` | RF/RNF → US → spec → tarea → test | 1 h |

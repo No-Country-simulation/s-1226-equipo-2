@@ -1,0 +1,18 @@
+meta {
+  name: 07 Me tras logout
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("sesion invalidada", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body.codigo).to.equal("no_autorizado");
+  });
+}

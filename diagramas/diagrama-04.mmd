@@ -14,7 +14,8 @@ sequenceDiagram
     T->>API: Completar (→ pendiente_conformidad)
     T->>C: Mostrar resumen y pedir firma
     C-->>T: Firma + aclaración
-    T->>API: Registrar conformidad (dato, sin cambiar estado)
-    API-->>A: OT pendiente de conformidad
+    T-->>A: Firma capturada en sitio (dato local)
+    A->>API: Registrar conformidad (admin, dato, sin cambiar estado)
+    API-->>A: Conformidad registrada
     A->>API: Finalizar OT (admin → finalizada)
     API-->>A: Estado e historial actualizados

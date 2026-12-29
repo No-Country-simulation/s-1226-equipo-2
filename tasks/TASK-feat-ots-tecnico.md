@@ -39,11 +39,12 @@ Implementar la experiencia técnico para listar “Mis OTs”, ver detalle + his
 - Tipos TS alineados al contrato (o generados) si aplica.
 
 ## Definición de hecho (DoD)
-- [ ] Técnico solo ve sus OTs asignadas.
-- [ ] Filtros funcionan según contrato.
-- [ ] Transiciones válidas cambian estado en UI tras respuesta exitosa.
-- [ ] `409` muestra mensaje y permite refrescar sin corromper estado local.
-- [ ] `openspec validate feat-ots-tecnico --strict` pasa.
+> Backend (fase 2026-12-26): cubre `GET /me/ots` con filtros, `POST /ots/{id}/transiciones` con 409 `estado_conflicto`. Los ítems de UI/409-UX dependen del front.
+- [x] Técnico solo ve sus OTs asignadas. *(backend ✓: `GET /me/ots`)*
+- [x] Filtros funcionan según contrato. *(backend ✓: `desde`/`hasta`/`estado`)*
+- [ ] Transiciones válidas cambian estado en UI tras respuesta exitosa. *(backend ✓: transiciones 200; falta UI)*
+- [ ] `409` muestra mensaje y permite refrescar sin corromper estado local. *(backend ✓: 409 `estado_conflicto`; UX front pendiente)*
+- [x] `openspec validate feat-ots-tecnico --strict` pasa.
 
 ## Notas / bloqueos
 - (Completar durante la tarea)

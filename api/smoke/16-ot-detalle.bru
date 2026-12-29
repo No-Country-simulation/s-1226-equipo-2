@@ -1,0 +1,22 @@
+meta {
+  name: 16 Ot detalle
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/ots/00000000-0000-0000-0000-000000000601
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("detalle OT-2026-0001", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.codigo).to.equal("OT-2026-0001");
+    expect(res.body.estado).to.equal("asignada");
+    expect(res.body).to.have.property("asignaciones");
+    expect(res.body).to.have.property("historial");
+    expect(res.body).to.have.property("plantilla_checklist");
+  });
+}

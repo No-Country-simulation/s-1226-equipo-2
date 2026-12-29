@@ -1,6 +1,6 @@
 # FieldFlow — frontend (PWA)
 
-PWA Next.js del MVP de FieldFlow. En esta entrega el proyecto está **preparado pero sin pantallas de negocio**: las 9 pantallas Must y la capa mock se implementan en los changes de OpenSpec (`../openspec/changes/`). El backend lo desarrolla otro integrante en **Java**; la UI hablará siempre con `/api/v1`, así que el cambio de mock a backend real es solo configuración.
+PWA Next.js del MVP de FieldFlow. La autenticación y las guardas por rol ya están implementadas; el resto de las pantallas Must y la capa mock se implementan en los changes de OpenSpec (`../openspec/changes/`). El backend lo desarrolla otro integrante en **Java**; la UI hablará siempre con `/api/v1`, así que el cambio de mock a backend real es solo configuración.
 
 ## Requisitos
 
@@ -36,21 +36,44 @@ Copiar `.env.example` a `.env.local` y ajustar:
 |---|---|---|
 | `API_MODE` | `mock` | `mock` lee `../contract/seed.json`; `remote` apunta al backend Java |
 | `API_BASE_URL` | `http://localhost:8080` | Base URL del backend Java cuando `API_MODE=remote` |
-| `FF_SESSION_SECRET` | — | Secreto para firmar la cookie de sesión de la demo |
+| `FF_SESSION_SECRET` | `cambiar-en-local` | Secreto para firmar la cookie httpOnly `fieldflow_session` en modo `mock` (la sesión se firma en la PWA). En `remote` la sesión la emite el backend Java. |
+
+> En `mock`, `FF_SESSION_SECRET` es obligatorio para crear la sesión de login.
+
+## Auth demo (modo mock)
+
+Usuarios de `contract/seed.json` (password: `FieldFlow123!`):
+
+- Admin: `admin@fieldflow.demo` → `/admin/login` (redirige a `/admin`)
+- Técnico: `carlos.tecnico@fieldflow.demo` → `/login` (redirige a `/tecnico`)
+- Técnico: `andrea.tecnico@fieldflow.demo` → `/login`
+
+Flujo:
+1. Configura `.env.local` con `API_MODE=mock` y un `FF_SESSION_SECRET`.
+2. `npm run dev` y abre `http://localhost:3000/login` (técnico) o `http://localhost:3000/admin/login` (admin).
+3. Al iniciar sesión se crea la cookie httpOnly `fieldflow_session` (sin tokens en `localStorage`).
+4. `POST /api/v1/auth/logout` (o botón "Cerrar sesión") invalida la cookie.
 
 ## Estructura
 
 ```text
 app/
-  layout.tsx            Root layout (tokens y metadata)
-  globals.css           Tokens de design/fieldflow.pen
-  page.tsx              Pantalla de estado del entorno
-  (auth)/layout.tsx     Shell centrado para login
-  (tecnico)/layout.tsx  Shell mobile-first
-  (admin)/layout.tsx    Shell desktop-first
+  layout.tsx                Root layout (tokens y metadata)
+  globals.css               Tokens de design/fieldflow.pen
+  page.tsx                  Pantalla de estado del entorno
+  login/page.tsx            Login técnico (T1, ruta pública)
+  admin/login/page.tsx      Login admin (A1, ruta pública)
+  tecnico/                  Shell mobile-first + guarda de rol tecnico
+  admin/(panel)/            Shell desktop-first + guarda de rol admin
+  api/v1/auth/              login, logout y me (cookie httpOnly)
+  api/v1/health/            Health del adaptador mock
+  _components/              LoginForm, LogoutButton
+lib/
+  auth/session.ts           Firma/lectura de la cookie fieldflow_session
+  api/                      Configuración API_MODE y carga de seed.json
 ```
 
-Los route groups son placeholders: aún no hay rutas de login ni de OTs. Se crearán en los changes correspondientes.
+Las pantallas de OTs de `/tecnico` y `/admin` son placeholders hasta implementar `feat-ots-tecnico` y `feat-admin-ots`.
 
 ## Diseño
 

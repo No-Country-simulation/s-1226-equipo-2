@@ -41,10 +41,11 @@
 - UX de `409` y advertencia de salida.
 
 ## Definición de hecho (DoD, demo)
-- [ ] Los estados de sync y el panel T6 muestran pendientes/errores simulados.
-- [ ] El reintento manual cambia el estado en la UI.
-- [ ] `409` se maneja con UX clara (refrescar) y sin pérdida de datos locales no enviados.
-- [ ] `openspec validate feat-offline-sync --strict` pasa.
+> Backend (fase 2026-12-26): los endpoints /sync/* del contrato responden stubs (GET 501, POST 404). Estados de sync UI son responsabilidad de la PWA.
+- [ ] Los estados de sync y el panel T6 muestran pendientes/errores simulados. *(backend ✓: stubs /sync/*; UI pendiente)*
+- [ ] El reintento manual cambia el estado en la UI. *(backend ✓: `POST .../reintentar` 404 stub; UI pendiente)*
+- [ ] `409` se maneja con UX clara (refrescar) y sin pérdida de datos locales no enviados. *(backend ✓: 409 + `estado_actual`; UX front pendiente)*
+- [x] `openspec validate feat-offline-sync --strict` pasa.
 
 ## Notas / bloqueos
 - (Completar durante la tarea)

@@ -1,0 +1,19 @@
+meta {
+  name: 05 Ots admin
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/ots
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("admin lista OTs (200)", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.items).to.be.an("array");
+    expect(res.body.items.length).to.be.at.least(3);
+  });
+}

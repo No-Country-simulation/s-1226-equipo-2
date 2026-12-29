@@ -1,5 +1,12 @@
 # FieldFlow — Decisiones cerradas y alcance MVP
 
+> ⚠ **ADR-0006 (2026-12-19) supersede el backend de este documento para la entrega actual.**
+> Backend = **Java (Spring Boot)**, no Supabase. Auth = tabla `usuario` + Spring Session
+> (no `@supabase/ssr`). Storage real, RLS y RPC `transicionar_ot` = fase diferida;
+> la lógica de transiciones vive en Java. Secciones D1, D2 (mitad Supabase), D4 (mitad
+> Supabase), D5, D9, D17 (mitad supabase), D20 y §2.2 se leen como **fase post-demo**.
+> Fuente: `docs/adr/0006-backend-java-demo-mock.md`. Contrato vigente: `contract/openapi.yaml` 0.2.2.
+
 > Documento derivado de `FieldFlow-MVP.md` §6 y `FieldFlow-Referencia.md` §15.
 > Cierra las preguntas abiertas antes de fijar el alcance y empezar a codear el contrato.
 >
@@ -123,5 +130,5 @@ Recurrencias (RF-09), editor de plantillas, dashboards/KPIs, reportes, notificac
 | `contract/schema.sql` + `seed.sql` | Ejecutados en Postgres 15 limpio; 3 OTs sembradas |
 | Reglas de transición | Probadas: 409 por `estado_esperado`, motivo obligatorio, append-only, solapamiento |
 | `docs/adr/0001..0005` | Contrato, auth, offline, storage y PWA |
-| `AGENTS.md` + `openspec/changes/mvp-v1` | Constitución y cambio `mvp-v1` (specs EARS, design, tasks) — pendiente 13-dic |
+| `AGENTS.md` + `openspec/changes/archive/2026-12-29-mvp-v1` | Constitución y cambio `mvp-v1` (specs EARS, design, tasks) — pendiente 13-dic |
 | `design/fieldflow.pen` | Wireframes de las pantallas técnico y admin — pendiente 13-dic |

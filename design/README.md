@@ -43,10 +43,10 @@ Este directorio contiene la referencia de diseño del MVP (PWA Next.js).
 - Contrato API: `../contract/openapi.yaml`
 - Decisiones: `../Decisiones-MVP.md` (D1–D26)
 - Alcance y pantallas: `../FieldFlow-MVP.md`, `../FieldFlow-Referencia.md`
-- OpenSpec: `../openspec/changes/mvp-v1/design.md` (debe reflejar decisiones finales del diseño)
+- OpenSpec: `../openspec/changes/archive/2026-12-29-mvp-v1/design.md` (debe reflejar decisiones finales del diseño)
 
 ## Criterio de salida del Paso 2
 
 - `fieldflow.pen` existe con las pantallas Must y tokens definidos.
 - Flujos clave anotados.
-- Si hubo cambios respecto a `openspec/changes/mvp-v1/design.md`, actualizar ese archivo para mantener coherencia.
+- Si hubo cambios respecto a `openspec/changes/archive/2026-12-29-mvp-v1/design.md`, actualizar ese archivo para mantener coherencia.

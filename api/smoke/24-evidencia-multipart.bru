@@ -1,0 +1,29 @@
+meta {
+  name: 24 Evidencia multipart
+  type: http
+  seq: 24
+}
+
+post {
+  url: {{baseUrl}}/ejecuciones/{{ejecucionId}}/evidencias
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Idempotency-Key: smoke-evidencia-01
+}
+
+body:multipart-form {
+  archivo: @file(fixtures/evidencia.jpg)
+  capturada_en: 2026-12-26T12:00:00Z
+}
+
+script:post-response {
+  test("subir evidencia 201", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body).to.have.property("id");
+    expect(res.body).to.have.property("url_firmada");
+    expect(res.body.mime_type).to.equal("image/jpeg");
+  });
+}
