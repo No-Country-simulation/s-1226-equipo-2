@@ -1,5 +1,8 @@
 import type {
   ApiError,
+  Conformidad,
+  ConformidadRequest,
+  Evidencia,
   HistorialEquipoParams,
   MisOtsParams,
   OTDetalle,
@@ -251,4 +254,127 @@ export async function postTransicionOt(
   }
 
   return body as OTDetalle;
+}
+
+export type SubirEvidenciaOptions = FetchOptions & {
+  idempotencyKey?: string;
+  capturadaEn?: string;
+};
+
+export async function subirEvidencia(
+  ejecucionId: string,
+  archivo: File | Blob,
+  options: SubirEvidenciaOptions = {}
+): Promise<Evidencia> {
+  const path = buildPath(
+    `/ejecuciones/${requireSegment(ejecucionId, "ejecucionId")}/evidencias`
+  );
+  if (!archivo || typeof archivo.size !== "number" || archivo.size <= 0) {
+    throw new TypeError("archivo es requerido y no puede estar vacío.");
+  }
+
+  const idempotencyKey = options.idempotencyKey ?? generateIdempotencyKey();
+  if (idempotencyKey.length < 8 || idempotencyKey.length > 128) {
+    throw new TypeError("Idempotency-Key debe tener entre 8 y 128 caracteres.");
+  }
+
+  const formData = new FormData();
+  const nombreArchivo = archivo instanceof File ? archivo.name : "evidencia.jpg";
+  formData.append("archivo", archivo, nombreArchivo);
+  formData.append("capturada_en", options.capturadaEn ?? new Date().toISOString());
+
+  const response = await fetch(path, {
+    method: "POST",
+    credentials: "same-origin",
+    signal: options.signal,
+    headers: {
+      Accept: "application/json",
+      "Idempotency-Key": idempotencyKey,
+      ...(options.headers ?? {}),
+    },
+    body: formData,
+  });
+
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  if (!response.ok) {
+    if (response.status === 409) {
+      throw new ApiConflictError(body);
+    }
+    throw new ApiHttpError(response.status, body);
+  }
+
+  return body as Evidencia;
+}
+
+export type RegistrarConformidadOptions = FetchOptions & {
+  idempotencyKey?: string;
+};
+
+/**
+ * POST /ejecuciones/{ejecucion_id}/conformidad (ConformidadRequest -> Conformidad, 201).
+ * Registra un dato de conformidad: NO ejecuta transición de estado de la OT.
+ */
+export async function postConformidad(
+  ejecucionId: string,
+  input: ConformidadRequest,
+  options: RegistrarConformidadOptions = {}
+): Promise<Conformidad> {
+  const path = buildPath(
+    `/ejecuciones/${requireSegment(ejecucionId, "ejecucionId")}/conformidad`
+  );
+  if (!input || typeof input.resultado !== "string" || !input.resultado.trim()) {
+    throw new TypeError("input.resultado es requerido.");
+  }
+
+  const idempotencyKey = options.idempotencyKey ?? generateIdempotencyKey();
+  if (idempotencyKey.length < 8 || idempotencyKey.length > 128) {
+    throw new TypeError("Idempotency-Key debe tener entre 8 y 128 caracteres.");
+  }
+
+  const response = await fetch(path, {
+    method: "POST",
+    credentials: "same-origin",
+    signal: options.signal,
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey,
+      ...(options.headers ?? {}),
+    },
+    body: JSON.stringify({
+      resultado: input.resultado,
+      ...(input.firmante_nombre !== undefined
+        ? { firmante_nombre: input.firmante_nombre }
+        : {}),
+      ...(input.firmante_cargo !== undefined
+        ? { firmante_cargo: input.firmante_cargo }
+        : {}),
+      ...(input.comentario !== undefined ? { comentario: input.comentario } : {}),
+      ...(input.firma_base64 !== undefined
+        ? { firma_base64: input.firma_base64 }
+        : {}),
+    }),
+  });
+
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  if (!response.ok) {
+    if (response.status === 409) {
+      throw new ApiConflictError(body);
+    }
+    throw new ApiHttpError(response.status, body);
+  }
+
+  return body as Conformidad;
 }

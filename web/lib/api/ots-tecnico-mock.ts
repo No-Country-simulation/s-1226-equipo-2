@@ -1,4 +1,5 @@
 import {
+  CONFORMIDAD_RESULTADOS,
   isOtEstado,
   isPrioridad,
   isTransicionCampoEvento,
@@ -6,8 +7,12 @@ import {
   type ChecklistItem,
   type ChecklistItemTipo,
   type ClienteRef,
+  type Conformidad,
+  type ConformidadRequest,
+  type ConformidadResultado,
   type Ejecucion,
   type EquipoRef,
+  type Evidencia,
   type HistorialEquipoItem,
   type HistorialEstado,
   type OTDetalle,
@@ -59,6 +64,21 @@ const idempotencia = new Map<
   string,
   { otId: string; firma: string; respuesta: OTDetalle }
 >();
+const evidenciasPorEjecucion = new Map<string, Evidencia[]>();
+const idempotenciaEvidencias = new Map<
+  string,
+  { ejecucionId: string; firma: string; respuesta: Evidencia }
+>();
+const conformidadPorEjecucion = new Map<string, Conformidad>();
+const idempotenciaConformidad = new Map<
+  string,
+  { ejecucionId: string; firma: string; respuesta: Conformidad }
+>();
+// Solo ruta lógica en memoria (demo sin Storage): jamás se guarda base64 ni bytes.
+const firmaStoragePathPorConformidad = new Map<string, string>();
+
+const PNG_MAGIC_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
+const MAX_FIRMA_BYTES = 5 * 1024 * 1024;
 
 function asString(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -260,9 +280,15 @@ function ultimaEjecucion(otId: string): Ejecucion | null {
   todas.sort((a, b) => asNumber(b.numero_ejecucion, 0) - asNumber(a.numero_ejecucion, 0));
   const e = todas[0];
   const id = asString(e.id);
+  const evidenciasSeed = Array.isArray(e.evidencias)
+    ? (e.evidencias as Evidencia[])
+    : [];
   return {
     ...e,
     cerrada_en: ejecucionCerradaOverrides.get(id) ?? (e.cerrada_en ?? null),
+    evidencias: [...evidenciasSeed, ...(evidenciasPorEjecucion.get(id) ?? [])],
+    conformidad:
+      conformidadPorEjecucion.get(id) ?? ((e.conformidad ?? null) as Conformidad | null),
   } as Ejecucion;
 }
 
@@ -602,4 +628,328 @@ export function transicionarOtMock(
   const actualizado = toDetalle(seed, ot);
   idempotencia.set(idempotencyKey, { otId, firma, respuesta: actualizado });
   return { ok: true, status: 200, data: actualizado };
+}
+
+export type SubirEvidenciaMockInput = {
+  archivo: { nombre: string; mimeType: string; bytes: number } | null;
+  capturadaEn?: string | null;
+};
+
+function buscarEjecucionPorId(seed: SeedData, ejecucionId: string): Raw | null {
+  const delSeed = seed.ejecuciones.find((e) => asString(e.id) === ejecucionId);
+  if (delSeed) return delSeed;
+  for (const lista of ejecucionesCreadas.values()) {
+    const encontrada = lista.find((e) => asString(e.id) === ejecucionId);
+    if (encontrada) return encontrada;
+  }
+  return null;
+}
+
+export function subirEvidenciaMock(
+  ejecucionId: string,
+  perfil: Perfil,
+  idempotencyKey: string | null,
+  input: SubirEvidenciaMockInput
+): MockResult<Evidencia> {
+  if (
+    typeof idempotencyKey !== "string" ||
+    idempotencyKey.length < 8 ||
+    idempotencyKey.length > 128
+  ) {
+    return err(400, "bad_request", "Idempotency-Key es obligatorio (8..128 caracteres).");
+  }
+
+  const archivo = input?.archivo ?? null;
+  if (!archivo) {
+    return err(400, "bad_request", "archivo es requerido (multipart/form-data).");
+  }
+  if (
+    typeof archivo.bytes !== "number" ||
+    !Number.isFinite(archivo.bytes) ||
+    archivo.bytes <= 0 ||
+    !archivo.mimeType.startsWith("image/")
+  ) {
+    return err(400, "archivo_invalido", "El archivo debe ser una imagen válida y no vacía.");
+  }
+
+  const capturadaEn =
+    typeof input.capturadaEn === "string" && input.capturadaEn.trim()
+      ? input.capturadaEn.trim()
+      : null;
+  if (capturadaEn && Number.isNaN(Date.parse(capturadaEn))) {
+    return err(400, "bad_request", "capturada_en debe ser una fecha ISO válida.");
+  }
+
+  const seed = loadSeedData();
+  const ejecucion = buscarEjecucionPorId(seed, ejecucionId);
+  if (!ejecucion) {
+    return err(404, "no_encontrado", "Ejecución no encontrada.");
+  }
+
+  const otId = asString(ejecucion.ot_id);
+  const ot = seed.ordenes_trabajo.find((o) => asString(o.id) === otId);
+  if (!ot) {
+    return err(404, "no_encontrado", "OT de la ejecución no encontrada.");
+  }
+
+  if (perfil.rol !== "tecnico" || duenoPorOt(seed).get(otId) !== perfil.id) {
+    return err(403, "no_autorizado", "Solo el técnico dueño puede adjuntar evidencias a la ejecución.");
+  }
+
+  const cerradaEn = ejecucionCerradaOverrides.get(ejecucionId) ?? ejecucion.cerrada_en;
+  if (cerradaEn) {
+    return err(409, "ejecucion_cerrada", "La ejecución está cerrada y no admite nuevas evidencias.");
+  }
+
+  const firma = JSON.stringify({
+    nombre: archivo.nombre,
+    mimeType: archivo.mimeType,
+    bytes: archivo.bytes,
+    capturadaEn,
+  });
+  const previa = idempotenciaEvidencias.get(idempotencyKey);
+  if (previa) {
+    if (previa.ejecucionId !== ejecucionId || previa.firma !== firma) {
+      return err(409, "idempotencia_conflicto", "Idempotency-Key ya usada con otro contenido.");
+    }
+    return { ok: true, status: 200, data: previa.respuesta };
+  }
+
+  // Demo (design.md / ADR-0006): no hay compresión ni Storage real. Se registra solo
+  // la metadata en memoria con un storage_path lógico; la previsualización es local.
+  const ahora = new Date().toISOString();
+  const id = globalThis.crypto.randomUUID();
+  const subtipo = archivo.mimeType.split("/")[1]?.replace(/[^a-z0-9]/gi, "").toLowerCase();
+  const extension = subtipo || "jpg";
+  const evidencia: Evidencia = {
+    id,
+    ejecucion_id: ejecucionId,
+    storage_path: `mock/evidencias/${ejecucionId}/${id}.${extension}`,
+    mime_type: archivo.mimeType,
+    bytes: archivo.bytes,
+    capturada_en: capturadaEn ?? ahora,
+    subida_en: ahora,
+  };
+
+  evidenciasPorEjecucion.set(ejecucionId, [
+    ...(evidenciasPorEjecucion.get(ejecucionId) ?? []),
+    evidencia,
+  ]);
+  idempotenciaEvidencias.set(idempotencyKey, {
+    ejecucionId,
+    firma,
+    respuesta: evidencia,
+  });
+
+  return { ok: true, status: 201, data: evidencia };
+}
+
+function hashTexto(texto: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < texto.length; i += 1) {
+    hash ^= texto.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16);
+}
+
+/** Decodifica y verifica cabecera PNG sin retener el resultado fuera de esta función. */
+function validarPngBase64(base64: string): { valido: boolean; bytes: number } {
+  if (
+    !base64 ||
+    base64.length % 4 !== 0 ||
+    !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)
+  ) {
+    return { valido: false, bytes: 0 };
+  }
+  try {
+    const binario = globalThis.atob(base64);
+    if (binario.length < PNG_MAGIC_BYTES.length) return { valido: false, bytes: 0 };
+    for (let i = 0; i < PNG_MAGIC_BYTES.length; i += 1) {
+      if (binario.charCodeAt(i) !== PNG_MAGIC_BYTES[i]) return { valido: false, bytes: 0 };
+    }
+    return { valido: true, bytes: binario.length };
+  } catch {
+    return { valido: false, bytes: 0 };
+  }
+}
+
+export function obtenerRutaFirmaMock(conformidadId: string): string | null {
+  return firmaStoragePathPorConformidad.get(conformidadId) ?? null;
+}
+
+/**
+ * POST /ejecuciones/{ejecucion_id}/conformidad (OpenAPI) — Conformidad como dato:
+ * - Requiere OT en `pendiente_conformidad` y técnico dueño.
+ * - No ejecuta transición: NO modifica `estado`/`estado_actual` ni `historial` de la OT.
+ * - Nunca persiste base64: valida el PNG, simula `firma_storage_path` lógico en memoria
+ *   (Storage real diferido según ADR-0004/ADR-0006) y devuelve schema `Conformidad`.
+ */
+export function registrarConformidadMock(
+  ejecucionId: string,
+  perfil: Perfil,
+  idempotencyKey: string | null,
+  input: ConformidadRequest | null
+): MockResult<Conformidad> {
+  if (
+    typeof idempotencyKey !== "string" ||
+    idempotencyKey.length < 8 ||
+    idempotencyKey.length > 128
+  ) {
+    return err(400, "bad_request", "Idempotency-Key es obligatorio (8..128 caracteres).");
+  }
+  if (!input || typeof input !== "object") {
+    return err(400, "bad_request", "Se espera un objeto JSON ConformidadRequest.");
+  }
+
+  const resultado = input.resultado as ConformidadResultado;
+  if (!CONFORMIDAD_RESULTADOS.includes(resultado)) {
+    return err(
+      400,
+      "bad_request",
+      "resultado es obligatorio y debe ser conforme, conforme_con_observaciones, no_conforme o sin_firma."
+    );
+  }
+
+  const firmanteNombre =
+    typeof input.firmante_nombre === "string" && input.firmante_nombre.trim()
+      ? input.firmante_nombre.trim()
+      : null;
+  const firmanteCargo =
+    typeof input.firmante_cargo === "string" && input.firmante_cargo.trim()
+      ? input.firmante_cargo.trim()
+      : null;
+  const comentario =
+    typeof input.comentario === "string" && input.comentario.trim()
+      ? input.comentario.trim()
+      : null;
+  const firmaBase64 =
+    typeof input.firma_base64 === "string"
+      ? input.firma_base64.trim().replace(/^data:image\/png;base64,/, "")
+      : "";
+
+  const seed = loadSeedData();
+  const ejecucion = buscarEjecucionPorId(seed, ejecucionId);
+  if (!ejecucion) {
+    return err(404, "no_encontrado", "Ejecución no encontrada.");
+  }
+
+  const otId = asString(ejecucion.ot_id);
+  const ot = seed.ordenes_trabajo.find((o) => asString(o.id) === otId);
+  if (!ot) {
+    return err(404, "no_encontrado", "OT de la ejecución no encontrada.");
+  }
+
+  if (perfil.rol !== "tecnico" || duenoPorOt(seed).get(otId) !== perfil.id) {
+    return err(403, "no_autorizado", "Solo el técnico dueño puede registrar la conformidad.");
+  }
+
+  const fingerprint = JSON.stringify({
+    ejecucionId,
+    resultado,
+    firmanteNombre,
+    firmanteCargo,
+    comentario,
+    firmaLongitud: firmaBase64.length,
+    firmaHash: firmaBase64 ? hashTexto(firmaBase64) : null,
+  });
+  const previa = idempotenciaConformidad.get(idempotencyKey);
+  if (previa) {
+    if (previa.ejecucionId !== ejecucionId || previa.firma !== fingerprint) {
+      return err(409, "idempotencia_conflicto", "Idempotency-Key ya usada con otro contenido.");
+    }
+    return { ok: true, status: 200, data: previa.respuesta };
+  }
+
+  const actual = estadoActual(otId, ot);
+  if (actual !== "pendiente_conformidad") {
+    return err(
+      409,
+      "estado_conflicto",
+      `La OT debe estar en pendiente_conformidad para registrar conformidad (estado actual: ${actual}).`,
+      actual
+    );
+  }
+
+  const ultima = ultimaEjecucion(otId);
+  if (!ultima || ultima.id !== ejecucionId) {
+    return err(
+      409,
+      "estado_conflicto",
+      "La ejecución indicada no corresponde a la última ejecución de la OT.",
+      actual
+    );
+  }
+
+  const existente =
+    conformidadPorEjecucion.get(ejecucionId) ??
+    ((ejecucion.conformidad ?? null) as Conformidad | null);
+  if (existente) {
+    return err(
+      409,
+      "conformidad_ya_registrada",
+      "Esta ejecución ya tiene una conformidad registrada.",
+      actual
+    );
+  }
+
+  if (
+    (resultado === "sin_firma" || resultado === "no_conforme") &&
+    !comentario
+  ) {
+    return err(
+      400,
+      "bad_request",
+      "comentario/motivo es obligatorio cuando el resultado es sin_firma o no_conforme."
+    );
+  }
+
+  const requiereFirma = resultado === "conforme" || resultado === "conforme_con_observaciones";
+  if (requiereFirma && !firmaBase64) {
+    return err(
+      400,
+      "bad_request",
+      "firma_base64 (PNG) es obligatorio cuando el resultado es conforme o conforme_con_observaciones."
+    );
+  }
+
+  // Sin firma: nunca se guarda archivo de firma aunque el body traiga datos.
+  const almacenaFirma = resultado !== "sin_firma" && Boolean(firmaBase64);
+  if (almacenaFirma) {
+    const verificacion = validarPngBase64(firmaBase64);
+    if (!verificacion.valido) {
+      return err(400, "firma_invalida", "firma_base64 debe ser un archivo PNG válido en base64.");
+    }
+    if (verificacion.bytes > MAX_FIRMA_BYTES) {
+      return err(413, "firma_demasiado_grande", "La firma PNG supera el máximo permitido (5 MB).");
+    }
+  }
+
+  const id = globalThis.crypto.randomUUID();
+  const conformidad: Conformidad = {
+    id,
+    ejecucion_id: ejecucionId,
+    firmante_nombre: firmanteNombre,
+    firmante_cargo: firmanteCargo,
+    resultado,
+    comentario,
+    // Demo sin Supabase Storage ni URLs firmadas (ADR-0004 / ADR-0006).
+    firma_url: null,
+    registrada_en: new Date().toISOString(),
+  };
+
+  conformidadPorEjecucion.set(ejecucionId, conformidad);
+  if (almacenaFirma) {
+    firmaStoragePathPorConformidad.set(
+      id,
+      `mock/evidencias/firmas/${ejecucionId}/${id}.png`
+    );
+  }
+  idempotenciaConformidad.set(idempotencyKey, {
+    ejecucionId,
+    firma: fingerprint,
+    respuesta: conformidad,
+  });
+
+  return { ok: true, status: 201, data: conformidad };
 }
