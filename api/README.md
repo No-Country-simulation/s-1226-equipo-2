@@ -11,11 +11,13 @@ Colección de humo para el backend Java (`contract/openapi.yaml` 0.2.2).
 
 ```bash
 cd api
-bru run --env local
+npx --yes @usebruno/cli run --env local
 ```
 
 > Las claves `Idempotency-Key` son fijas y la secuencia avanza estados de la misma OT.
-> **Antes de cada corrida usar DB fresca**: `docker compose down -v && docker compose up -d`
+> **Antes de cada corrida usar DB fresca**:
+> - Bash: `docker compose down -v && docker compose up -d --build`
+> - PowerShell: `docker compose down -v; docker compose up -d --build`
 > (con DB persistida el replay de idempotencia devuelve respuestas congeladas y la corrida falla en 19).
 
 Requests en `smoke/` con orden fijo (`seq`) porque comparten el cookie jar:
@@ -51,6 +53,18 @@ Requests en `smoke/` con orden fijo (`seq`) porque comparten el cookie jar:
 | 27 | `POST /sync/cambios/{id}/reintentar` | 404 `no_encontrado` |
 | 28 | `POST /auth/login` admin | 200 (restaura admin) |
 | 29 | conformidad OT `en_ejecucion` | 409 `conformidad_conflicto` + `estado_actual` |
+| 30 | `POST /auth/login` técnico | 200 `rol=tecnico` |
+| 31 | `GET /me/ots` | 200 incluye `otNueva` |
+| 32 | `GET /evidencias/{id}` | 200 `image/jpeg` + `nosniff` |
+| 33 | `PATCH /ejecuciones/{id}` | 200 checklist 100% completo |
+| 34 | `completar_trabajo` | 200 `pendiente_conformidad` |
+| 35 | transición con `estado_esperado` viejo | 409 `estado_conflicto` |
+| 36 | `POST /auth/login` admin | 200 `rol=admin` |
+| 37 | `POST .../conformidad` (`conforme`) | 201 `firma_url` + `conformidadId` |
+| 38 | `GET /conformidades/{id}/firma` | 200 `image/png` + `nosniff` |
+| 39 | `finalizar` OT | 200 `finalizada` |
+| 40 | `GET /equipos/{id}/historial` | 200 `items` ordenados DESC |
+| 41 | `GET /equipos/{id}/historial` (404) | 404 `no_encontrado` |
 
 Credenciales demo (públicas en `contract/README.md`):
 `admin@fieldflow.demo` / `FieldFlow123!`

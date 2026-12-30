@@ -1,0 +1,20 @@
+meta {
+  name: 31 Mis OTs tecnico
+  type: http
+  seq: 31
+}
+
+get {
+  url: {{baseUrl}}/me/ots
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("mis OTs incluye otNueva", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.total).to.be.at.least(1);
+    const ids = res.body.items.map(function (it) { return it.id; });
+    expect(ids).to.include(bru.getEnvVar("otNueva"));
+  });
+}

@@ -2,6 +2,8 @@ package com.fieldflow.backend.contract;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -33,10 +35,14 @@ import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SchemaLocation;
 import jakarta.servlet.http.Cookie;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Base64;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +50,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -302,6 +309,114 @@ class ContractComplianceTest {
         JsonNode body = JSON2.readTree(conflicto.getResponse().getContentAsString());
         assertTrue(body.hasNonNull("estado_actual"),
                 "409 estado_conflicto debe incluir estado_actual");
+    }
+
+    @Test
+    void flujoCompletoEvidenciaConformidadYCierreCumplenContrato() throws Exception {
+        Cookie admin = login("admin@fieldflow.demo");
+        String otId = crearOt(admin);
+
+        mockMvc.perform(post("/ots/" + otId + "/transiciones").cookie(admin)
+                        .header("Idempotency-Key", "contract-full-asig")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"evento":"asignar","estado_esperado":"pendiente",
+                                 "payload":{"tecnico_id":"%s",
+                                   "ventana_inicio":"2027-04-01T14:00:00Z",
+                                   "ventana_fin":"2027-04-01T16:00:00Z"}}
+                                """.formatted(tecnicoId)))
+                .andExpect(status().isOk());
+
+        Cookie tecnico = login("carlos.tecnico@fieldflow.demo");
+        mockMvc.perform(post("/ots/" + otId + "/transiciones").cookie(tecnico)
+                        .header("Idempotency-Key", "contract-full-viaje")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"evento":"iniciar_viaje","estado_esperado":"asignada"}
+                                """))
+                .andExpect(status().isOk());
+
+        MvcResult trabajo = mockMvc.perform(post("/ots/" + otId + "/transiciones")
+                        .cookie(tecnico)
+                        .header("Idempotency-Key", "contract-full-trabajo")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"evento":"iniciar_trabajo","estado_esperado":"en_camino"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        String ejecucionId = JSON2.readTree(trabajo.getResponse().getContentAsString())
+                .get("ultima_ejecucion").get("id").asText();
+
+        MvcResult patch = mockMvc.perform(patch("/ejecuciones/" + ejecucionId)
+                        .cookie(tecnico)
+                        .header("Idempotency-Key", "contract-full-patch")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"notas":"Checklist verificado",
+                                 "checklist":[{"id":"i1","resultado":"si","completado":true}]}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        validar(patch, "Ejecucion");
+
+        BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ImageIO.write(img, "jpg", baos);
+        MockMultipartFile file = new MockMultipartFile(
+                "archivo", "evidencia.jpg", "image/jpeg", baos.toByteArray());
+        MvcResult evidencia = mockMvc.perform(
+                        multipart("/ejecuciones/" + ejecucionId + "/evidencias")
+                                .file(file)
+                                .cookie(tecnico)
+                                .header("Idempotency-Key", "contract-full-ev"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        validar(evidencia, "Evidencia");
+
+        MvcResult completar = mockMvc.perform(post("/ots/" + otId + "/transiciones")
+                        .cookie(tecnico)
+                        .header("Idempotency-Key", "contract-full-completar")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"evento":"completar_trabajo","estado_esperado":"en_ejecucion"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        validar(completar, "OTDetalle");
+
+        String firmaB64 = Base64.getEncoder().encodeToString("firma-png".getBytes());
+        MvcResult conformidad = mockMvc.perform(
+                        post("/ejecuciones/" + ejecucionId + "/conformidad")
+                                .cookie(admin)
+                                .header("Idempotency-Key", "contract-full-conf")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {"firmante_nombre":"Lucia Pardo",
+                                         "firmante_cargo":"Operaciones",
+                                         "resultado":"conforme",
+                                         "firma_base64":"%s"}
+                                        """.formatted(firmaB64)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        validar(conformidad, "Conformidad");
+
+        MvcResult finalizar = mockMvc.perform(post("/ots/" + otId + "/transiciones")
+                        .cookie(admin)
+                        .header("Idempotency-Key", "contract-full-fin")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"evento":"finalizar","estado_esperado":"pendiente_conformidad"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        validar(finalizar, "OTDetalle");
+
+        MvcResult historial = mockMvc.perform(
+                        get("/equipos/" + equipoId + "/historial").cookie(admin))
+                .andExpect(status().isOk())
+                .andReturn();
+        validar(historial, "PaginaHistorialEquipo");
     }
 
     // ------------------------------------------------------------------

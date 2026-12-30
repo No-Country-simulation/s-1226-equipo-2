@@ -1,0 +1,30 @@
+meta {
+  name: 39 Finalizar OT
+  type: http
+  seq: 39
+}
+
+post {
+  url: {{baseUrl}}/ots/{{otNueva}}/transiciones
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: smoke-finalizar-01
+}
+
+body:json {
+  {
+    "evento": "finalizar",
+    "estado_esperado": "pendiente_conformidad"
+  }
+}
+
+script:post-response {
+  test("finalizar OT -> finalizada", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.estado).to.equal("finalizada");
+  });
+}

@@ -1,0 +1,31 @@
+meta {
+  name: 35 Estado conflicto 409
+  type: http
+  seq: 35
+}
+
+post {
+  url: {{baseUrl}}/ots/{{otNueva}}/transiciones
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: smoke-conflicto-01
+}
+
+body:json {
+  {
+    "evento": "completar_trabajo",
+    "estado_esperado": "en_ejecucion"
+  }
+}
+
+script:post-response {
+  test("estado_esperado desactualizado -> 409", function () {
+    expect(res.status).to.equal(409);
+    expect(res.body.codigo).to.equal("estado_conflicto");
+    expect(res.body.estado_actual).to.equal("pendiente_conformidad");
+  });
+}
