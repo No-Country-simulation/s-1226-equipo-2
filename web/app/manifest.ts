@@ -36,13 +36,13 @@ export default function manifest(): MetadataRoute.Manifest {
     screenshots: [
     {
         src: "/screenshots/desktop-home.png",
-        sizes: "1280x720",
+        sizes: "1314x891",
         type: "image/png",
         form_factor: "wide",
     },
     {
         src: "/screenshots/mobile-home.png",
-        sizes: "390x844",
+        sizes: "361x748",
         type: "image/png",
         form_factor: "narrow",
     },
