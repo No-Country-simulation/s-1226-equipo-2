@@ -1,11 +1,11 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  MapPinCheckInside,
   PenLine,
   UserCheck,
   Wrench,
 } from "lucide-react";
+import { BrandLogo } from "./_components/Brandlogo";
 
 const WORKFLOW_STEPS = [
   {
@@ -37,20 +37,12 @@ export default function HomePage() {
       {/* Header */}
       <header className="border-b border-ff-border bg-ff-surface">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-6 md:h-18 md:px-16">
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ff-primary"
-          >
-            <span
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-ff-primary text-white"
-              aria-hidden="true"
-            >
-              <MapPinCheckInside className="h-4.5 w-4.5" strokeWidth={2} />
-            </span>
-            <span className="text-base font-semibold tracking-tight text-ff-text">
-              FieldFlow
-            </span>
-          </Link>
+        <Link
+          href="/"
+          className="flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ff-primary"
+        >
+          <BrandLogo size="header" priority className="h-10 w-auto md:h-12" />
+        </Link>
 
           <span className="rounded-md border border-ff-border bg-ff-surface-muted px-2.5 py-1 font-ff-data text-xs text-ff-text-muted md:hidden">
             /

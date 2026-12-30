@@ -18,6 +18,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "FieldFlow — Demo",
   description: "Pantallas mockeadas del MVP de FieldFlow",
+  icons:{icon: "/icon-192.png", apple: "/icon-192.png"},
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
