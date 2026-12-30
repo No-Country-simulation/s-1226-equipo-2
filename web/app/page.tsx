@@ -1,11 +1,11 @@
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   PenLine,
   UserCheck,
   Wrench,
 } from "lucide-react";
+import { BrandLogo } from "./_components/Brandlogo";
 
 const WORKFLOW_STEPS = [
   {
@@ -41,14 +41,7 @@ export default function HomePage() {
           href="/"
           className="flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ff-primary"
         >
-          <Image
-            src="/logo.png"
-            alt="FieldFlow"
-            width={300}
-            height={150}
-            className="h-24 w-auto md:h-26"
-            priority
-          />
+          <BrandLogo size="header" priority className="h-10 w-auto md:h-12" />
         </Link>
 
           <span className="rounded-md border border-ff-border bg-ff-surface-muted px-2.5 py-1 font-ff-data text-xs text-ff-text-muted md:hidden">

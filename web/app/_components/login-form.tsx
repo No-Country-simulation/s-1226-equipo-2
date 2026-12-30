@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Rol } from "@/lib/auth/session";
+import { BrandLogo } from "./Brandlogo";
 
 type Props = {
   title: string;
@@ -139,16 +140,16 @@ export function LoginForm({
     <div
       className={[
         "w-full border border-ff-border bg-ff-surface",
-        isAdmin ? "max-w-[440px] rounded-2xl p-8" : "rounded-2xl p-5",
+        isAdmin ? "max-w-110 rounded-2xl p-8" : "rounded-2xl p-5",
       ].join(" ")}
       style={{ boxShadow: "0 1px 2px rgba(17,24,39,0.04)" }}
     >
-      <div className={isAdmin ? "mb-[18px] space-y-[18px]" : "mb-4 space-y-4"}>
+      <div className={isAdmin ? "mb-4.5 space-y-4.5" : "mb-4 space-y-4"}>
         <div className="space-y-1.5">
           <h1
             className={[
               "font-ff-sans font-bold text-ff-text",
-              isAdmin ? "text-[28px] leading-[1.2]" : "text-[20px] leading-[1.25]",
+              isAdmin ? "text-[28px] leading-[1.2]" : "text-[20px] leading-tight",
             ].join(" ")}
           >
             {title}
@@ -157,7 +158,7 @@ export function LoginForm({
             <p
               className={[
                 "font-ff-sans text-ff-text-muted",
-                isAdmin ? "text-[14px] leading-[1.5]" : "text-sm leading-[1.5]",
+                isAdmin ? "text-[14px] leading-tight" : "text-sm leading-tight",
               ].join(" ")}
             >
               {subtitle}
@@ -166,7 +167,7 @@ export function LoginForm({
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className={isAdmin ? "space-y-[18px]" : "space-y-4"}>
+      <form onSubmit={onSubmit} className={isAdmin ? "space-y-4.5" : "space-y-4.5"}>
         <label className="block space-y-2">
           <span className="block font-ff-sans text-[13px] font-semibold text-ff-text">Email</span>
           <input
@@ -175,7 +176,7 @@ export function LoginForm({
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-12 w-full rounded-[10px] border border-ff-border bg-white px-[14px] font-ff-sans text-[14px] text-ff-text outline-none placeholder:text-[#9CA3AF] focus:border-ff-primary focus:ring-2 focus:ring-ff-primary/15"
+            className="h-12 w-full rounded-[10px] border border-ff-border bg-white px-3.5 font-ff-sans text-[14px] text-ff-text outline-none placeholder:text-[#9CA3AF] focus:border-ff-primary focus:ring-2 focus:ring-ff-primary/15"
             placeholder={emailPlaceholder}
           />
         </label>
@@ -189,7 +190,7 @@ export function LoginForm({
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-12 w-full rounded-[10px] border border-ff-border bg-white px-[14px] pr-11 font-ff-sans text-[14px] text-ff-text outline-none placeholder:text-[#9CA3AF] focus:border-ff-primary focus:ring-2 focus:ring-ff-primary/15"
+              className="h-12 w-full rounded-[10px] border border-ff-border bg-white px-3.5 pr-11 font-ff-sans text-[14px] text-ff-text outline-none placeholder:text-[#9CA3AF] focus:border-ff-primary focus:ring-2 focus:ring-ff-primary/15"
               placeholder="••••••••"
             />
             <button
@@ -207,7 +208,7 @@ export function LoginForm({
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-[10px] font-ff-sans text-[12px] leading-[1.4] text-[#DC2626]"
+            className="flex items-start gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5 font-ff-sans text-[12px] leading-[1.4] text-[#DC2626]"
           >
             <AlertIcon />
             <span>{error}</span>
@@ -219,7 +220,7 @@ export function LoginForm({
           disabled={loading}
           className={[
             "flex w-full items-center justify-center rounded-[10px] bg-ff-primary px-4 font-ff-sans font-semibold text-white hover:bg-ff-primary-hover disabled:cursor-not-allowed disabled:opacity-70",
-            isAdmin ? "h-[42px] text-[14px]" : "h-12 text-[15px] font-bold",
+            isAdmin ? "h-10.5 text-[14px]" : "h-12 text-[15px] font-bold",
           ].join(" ")}
         >
           {loading ? "Ingresando..." : "Iniciar sesión"}
@@ -262,12 +263,11 @@ export function SecureNote() {
 
 export function AdminTopBar() {
   return (
-    <header className="flex h-[72px] w-full items-center justify-between border-b border-ff-border bg-white px-10">
-      <div className="flex items-center gap-[10px]">
-        <BrandMark size={32} iconSize={16} radius={8} />
-        <span className="font-ff-sans text-[20px] font-bold text-ff-text">FieldFlow Admin</span>
-      </div>
-      <p className="font-ff-sans text-[13px] text-ff-text-muted">Acceso para administradores</p>
+    <header className="flex h-24 w-full items-center justify-between border-b border-ff-border bg-white px-10">      
+      <div className="mb-3 flex justify-center">
+        <BrandLogo size="header" priority />
+      </div>     
+      <p className="font-ff-sans text-[13px] text-right text-ff-text-muted">Acceso para administradores</p>
     </header>
   );
 }
