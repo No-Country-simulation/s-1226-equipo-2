@@ -9,6 +9,13 @@ RUN mvn -q -B -DskipTests package
 # --- run ---
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 1001 --create-home fieldflow \
+    && mkdir -p /app/var/evidencias \
+    && chown -R fieldflow:fieldflow /app
+COPY --from=build --chown=fieldflow:fieldflow /app/target/*.jar app.jar
+USER fieldflow
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

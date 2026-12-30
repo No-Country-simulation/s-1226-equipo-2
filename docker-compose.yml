@@ -23,9 +23,20 @@ services:
       DB_URL: jdbc:postgresql://db:5432/fieldflow
       DB_USER: postgres
       DB_PASSWORD: postgres
+      APP_EVIDENCIAS_DIR: /app/var/evidencias
+      APP_LOG_LEVEL: ${APP_LOG_LEVEL:-INFO}
+    volumes:
+      - evidencias_data:/app/var/evidencias
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v1/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 25s
 
 volumes:
   pgdata:
+  evidencias_data:
