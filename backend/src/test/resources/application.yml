@@ -22,3 +22,7 @@ server:
         name: fieldflow_session
         http-only: true
         same-site: Lax
+
+app:
+  evidencias:
+    dir: target/test-evidencias
