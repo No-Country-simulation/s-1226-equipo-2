@@ -83,7 +83,7 @@ public class EjecucionMapper {
                 c.getResultado(),
                 c.getComentario(),
                 c.getFirmaStoragePath() == null ? null
-                        : "/api/v1/evidencias/" + c.getFirmaStoragePath(),
+                        : "/api/v1/conformidades/" + c.getId() + "/firma",
                 c.getRegistradaEn());
     }
 }

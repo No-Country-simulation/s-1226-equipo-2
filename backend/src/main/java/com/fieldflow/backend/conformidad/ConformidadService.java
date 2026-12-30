@@ -4,13 +4,16 @@ import com.fieldflow.backend.auth.SessionUser;
 import com.fieldflow.backend.ejecucion.Ejecucion;
 import com.fieldflow.backend.ejecucion.EjecucionRepository;
 import com.fieldflow.backend.error.ConflictoException;
+import com.fieldflow.backend.error.IdempotenciaConflictoException;
 import com.fieldflow.backend.error.NoEncontradoException;
 import com.fieldflow.backend.error.ReglaNegocioException;
 import com.fieldflow.backend.evidencia.AlmacenEvidencias;
 import com.fieldflow.backend.idempotencia.Idempotencia;
 import com.fieldflow.backend.idempotencia.IdempotenciaId;
 import com.fieldflow.backend.idempotencia.IdempotenciaRepository;
+import com.fieldflow.backend.ot.AsignacionRepository;
 import com.fieldflow.backend.ot.OtEstado;
+import com.fieldflow.backend.user.Rol;
 import com.fieldflow.backend.user.UsuarioRepository;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -19,6 +22,7 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
@@ -32,6 +36,7 @@ public class ConformidadService {
 
     private final EjecucionRepository ejecucionRepo;
     private final ConformidadClienteRepository conformidadRepo;
+    private final AsignacionRepository asignacionRepo;
     private final UsuarioRepository usuarioRepo;
     private final IdempotenciaRepository idemRepo;
     private final AlmacenEvidencias almacen;
@@ -43,7 +48,12 @@ public class ConformidadService {
         Optional<Idempotencia> previo =
                 idemRepo.findByIdEndpointAndIdClave(ENDPOINT, idempotencyKey);
         if (previo.isPresent()) {
-            return JSON.readValue(previo.get().getRespuesta(), ConformidadDto.class);
+            ConformidadDto guardada = JSON.readValue(previo.get().getRespuesta(), ConformidadDto.class);
+            if (!guardada.ejecucionId().equals(ejecucionId)) {
+                throw new IdempotenciaConflictoException(
+                        "Idempotency-Key reutilizada con otra ejecución");
+            }
+            return guardada;
         }
 
         Ejecucion ejecucion = ejecucionRepo.findById(ejecucionId)
@@ -109,8 +119,31 @@ public class ConformidadService {
                 c.getResultado(),
                 c.getComentario(),
                 c.getFirmaStoragePath() == null ? null
-                        : "/api/v1/evidencias/" + c.getFirmaStoragePath(),
+                        : "/api/v1/conformidades/" + c.getId() + "/firma",
                 c.getRegistradaEn());
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] descargarFirma(UUID conformidadId, SessionUser user) {
+        ConformidadCliente conformidad = conformidadRepo.findById(conformidadId)
+                .orElseThrow(() -> new NoEncontradoException(
+                        "conformidad " + conformidadId + " no existe"));
+        UUID otId = conformidad.getEjecucion().getOt().getId();
+        if (user.getRol() != Rol.ADMIN && !esAsignado(otId, user)) {
+            throw new AccessDeniedException("El usuario no tiene permiso sobre el recurso");
+        }
+        if (conformidad.getFirmaStoragePath() == null) {
+            throw new NoEncontradoException(
+                    "la conformidad " + conformidadId + " no tiene firma");
+        }
+        return almacen.leer(conformidad.getFirmaStoragePath())
+                .orElseThrow(() -> new NoEncontradoException(
+                        "archivo de firma de conformidad " + conformidadId + " no disponible"));
+    }
+
+    private boolean esAsignado(UUID otId, SessionUser user) {
+        return asignacionRepo.findByTecnicoIdAndActivaTrue(user.getSub()).stream()
+                .anyMatch(a -> a.getOt().getId().equals(otId));
     }
 
     private byte[] decodificarFirma(String firmaBase64) {
