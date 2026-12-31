@@ -25,6 +25,6 @@
 
 ## 6. Verificación y entrega
 - [x] 6.1 Ejecutar `.\mvnw.cmd test` (91/91 tests en verde)
-- [ ] 6.2 Levantar `docker compose down -v; docker compose up -d --build` y validar `healthy` (pendiente en entorno con Docker Desktop)
-- [ ] 6.3 Ejecutar Bruno CLI (`01..41`) con 0 fallos sobre el stack Docker
+- [x] 6.2 Levantar `docker compose down -v; docker compose up -d --build` y validar `healthy`
+- [x] 6.3 Ejecutar Bruno CLI (`01..41`) con 0 fallos sobre el stack Docker
 - [x] 6.4 Ejecutar `openspec validate feat-backend-historial-evidencias-qa --strict`
