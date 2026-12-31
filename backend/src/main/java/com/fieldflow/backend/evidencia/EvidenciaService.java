@@ -6,6 +6,7 @@ import com.fieldflow.backend.ejecucion.EjecucionRepository;
 import com.fieldflow.backend.error.NoEncontradoException;
 import com.fieldflow.backend.error.ReglaNegocioException;
 import com.fieldflow.backend.ot.AsignacionRepository;
+import com.fieldflow.backend.user.Rol;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -15,6 +16,7 @@ import java.util.UUID;
 import javax.imageio.ImageIO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -141,5 +143,31 @@ public class EvidenciaService {
                 e.getBytes(),
                 e.getCapturadaEn(),
                 e.getSubidaEn());
+    }
+
+    public record EvidenciaArchivo(byte[] bytes, String mimeType) {
+    }
+
+    @Transactional(readOnly = true)
+    public EvidenciaArchivo descargar(UUID evidenciaId, SessionUser user) {
+        EvidenciaFoto evidencia = evidenciaRepo.findById(evidenciaId)
+                .orElseThrow(() -> new NoEncontradoException(
+                        "evidencia " + evidenciaId + " no existe"));
+        UUID otId = evidencia.getEjecucion().getOt().getId();
+        if (user.getRol() != Rol.ADMIN && !esAsignado(otId, user)) {
+            throw new AccessDeniedException("El usuario no tiene permiso sobre el recurso");
+        }
+        byte[] bytes = almacen.leer(evidencia.getStoragePath())
+                .orElseThrow(() -> new NoEncontradoException(
+                        "archivo de evidencia " + evidenciaId + " no disponible"));
+        String mime = (evidencia.getMimeType() == null || evidencia.getMimeType().isBlank())
+                ? "application/octet-stream"
+                : evidencia.getMimeType();
+        return new EvidenciaArchivo(bytes, mime);
+    }
+
+    private boolean esAsignado(UUID otId, SessionUser user) {
+        return asignacionRepo.findByTecnicoIdAndActivaTrue(user.getSub()).stream()
+                .anyMatch(a -> a.getOt().getId().equals(otId));
     }
 }

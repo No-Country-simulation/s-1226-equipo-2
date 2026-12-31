@@ -1,0 +1,19 @@
+meta {
+  name: 38 Descargar firma
+  type: http
+  seq: 38
+}
+
+get {
+  url: {{baseUrl}}/conformidades/{{conformidadId}}/firma
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("descarga firma 200", function () {
+    expect(res.status).to.equal(200);
+    expect(res.headers["content-type"]).to.include("image/png");
+    expect(res.headers["x-content-type-options"]).to.equal("nosniff");
+  });
+}

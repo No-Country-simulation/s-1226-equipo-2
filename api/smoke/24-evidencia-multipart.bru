@@ -25,5 +25,6 @@ script:post-response {
     expect(res.body).to.have.property("id");
     expect(res.body).to.have.property("url_firmada");
     expect(res.body.mime_type).to.equal("image/jpeg");
+    bru.setEnvVar("evidenciaId", res.body.id);
   });
 }

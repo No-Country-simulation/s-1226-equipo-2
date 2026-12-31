@@ -2,6 +2,8 @@ package com.fieldflow.backend.conformidad;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -107,6 +109,7 @@ class ConformidadControllerTest {
 
         usuario("admin@fieldflow.demo", Rol.ADMIN, "Diana Admin");
         tecnicoId = usuario("carlos.tecnico@fieldflow.demo", Rol.TECNICO, "Carlos Mendez");
+        usuario("andrea.tecnico@fieldflow.demo", Rol.TECNICO, "Andrea Rios");
 
         Cliente cliente = new Cliente();
         cliente.setNombre("ACME Retail");
@@ -212,7 +215,9 @@ class ConformidadControllerTest {
                 .andExpect(jsonPath("$.firmante_nombre").value("Laura Gomez"))
                 .andExpect(jsonPath("$.firmante_cargo").value("Gerente de sede"))
                 .andExpect(jsonPath("$.firma_url").value(
-                        org.hamcrest.Matchers.startsWith("/api/v1/evidencias/")));
+                        org.hamcrest.Matchers.allOf(
+                                org.hamcrest.Matchers.startsWith("/api/v1/conformidades/"),
+                                org.hamcrest.Matchers.endsWith("/firma"))));
 
         // persistido
         mockMvc.perform(get("/ejecuciones/" + ejecucion.getId()).cookie(admin))
@@ -340,5 +345,80 @@ class ConformidadControllerTest {
                         .content(body("no_conforme", "otro", null)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.resultado").value("conforme"));
+    }
+
+    @Test
+    void descargarFirmaAdminYTecnicoOkY403OtroTecnico() throws Exception {
+        Cookie admin = login("admin@fieldflow.demo");
+        MvcResult res = mockMvc.perform(post("/ejecuciones/" + ejecucion.getId() + "/conformidad")
+                        .cookie(admin)
+                        .header("Idempotency-Key", "c-firma-get")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("conforme", null, FIRMA_B64)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String conformidadId = objectMapper.readTree(res.getResponse().getContentAsString())
+                .get("id").asText();
+
+        mockMvc.perform(get("/conformidades/" + conformidadId + "/firma").cookie(admin))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/png"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(content().bytes("firma-demo".getBytes()));
+
+        Cookie tecnico = login("carlos.tecnico@fieldflow.demo");
+        mockMvc.perform(get("/conformidades/" + conformidadId + "/firma").cookie(tecnico))
+                .andExpect(status().isOk())
+                .andExpect(content().bytes("firma-demo".getBytes()));
+
+        Cookie otra = login("andrea.tecnico@fieldflow.demo");
+        mockMvc.perform(get("/conformidades/" + conformidadId + "/firma").cookie(otra))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("prohibido"));
+    }
+
+    @Test
+    void descargarFirmaSinFirma404() throws Exception {
+        Cookie admin = login("admin@fieldflow.demo");
+        MvcResult res = mockMvc.perform(post("/ejecuciones/" + ejecucion.getId() + "/conformidad")
+                        .cookie(admin)
+                        .header("Idempotency-Key", "c-sin-firma-get")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("sin_firma", "Cliente ausente", null)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String conformidadId = objectMapper.readTree(res.getResponse().getContentAsString())
+                .get("id").asText();
+
+        mockMvc.perform(get("/conformidades/" + conformidadId + "/firma").cookie(admin))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("no_encontrado"));
+    }
+
+    @Test
+    void idempotenciaReutilizadaOtraEjecucion409() throws Exception {
+        Cookie admin = login("admin@fieldflow.demo");
+        mockMvc.perform(post("/ejecuciones/" + ejecucion.getId() + "/conformidad")
+                        .cookie(admin)
+                        .header("Idempotency-Key", "c-conflicto-ej")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("conforme", null, FIRMA_B64)))
+                .andExpect(status().isCreated());
+
+        Ejecucion segunda = new Ejecucion();
+        segunda.setOt(ot);
+        segunda.setTecnico(usuarioRepository.findById(tecnicoId).orElseThrow());
+        segunda.setNumeroEjecucion(2);
+        segunda.setIniciadaEn(Instant.now().minus(30, ChronoUnit.MINUTES));
+        segunda.setCerradaEn(Instant.now());
+        segunda = ejecucionRepo.save(segunda);
+
+        mockMvc.perform(post("/ejecuciones/" + segunda.getId() + "/conformidad")
+                        .cookie(admin)
+                        .header("Idempotency-Key", "c-conflicto-ej")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("conforme", null, FIRMA_B64)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("idempotencia_conflicto"));
     }
 }

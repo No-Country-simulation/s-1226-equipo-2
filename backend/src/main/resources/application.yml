@@ -28,9 +28,17 @@ spring:
     property-naming-strategy: SNAKE_CASE
     deserialization:
       fail-on-unknown-properties: false
+  servlet:
+    multipart:
+      max-file-size: 11MB
+      max-request-size: 12MB
   session:
     jdbc:
       initialize-schema: never
+
+app:
+  evidencias:
+    dir: ${APP_EVIDENCIAS_DIR:var/evidencias}
 
 springdoc:
   api-docs:
@@ -40,4 +48,4 @@ springdoc:
 
 logging:
   level:
-    com.fieldflow.backend: DEBUG
+    com.fieldflow.backend: ${APP_LOG_LEVEL:INFO}

@@ -3,6 +3,8 @@ package com.fieldflow.backend.evidencia;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -350,6 +352,63 @@ class EvidenciaControllerTest {
                 .andReturn());
 
         org.junit.jupiter.api.Assertions.assertEquals(id1, id2);
+    }
+
+    @Test
+    void descargarEvidenciaAdminYTecnicoAsignadoOk() throws Exception {
+        Cookie tecnico = login("carlos.tecnico@fieldflow.demo");
+        byte[] bytes = jpegBytes();
+
+        String evidenciaId = objectId(mockMvc.perform(
+                        multipart("/ejecuciones/" + ejecucion.getId() + "/evidencias")
+                                .file(archivo("foto.jpg", bytes))
+                                .cookie(tecnico)
+                                .header("Idempotency-Key", "ev-get-1"))
+                .andExpect(status().isCreated())
+                .andReturn());
+
+        mockMvc.perform(get("/evidencias/" + evidenciaId).cookie(tecnico))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/jpeg"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(content().bytes(bytes));
+
+        Cookie admin = login("admin@fieldflow.demo");
+        mockMvc.perform(get("/evidencias/" + evidenciaId).cookie(admin))
+                .andExpect(status().isOk())
+                .andExpect(content().bytes(bytes));
+    }
+
+    @Test
+    void descargarEvidenciaOtroTecnico403() throws Exception {
+        Cookie tecnico = login("carlos.tecnico@fieldflow.demo");
+        String evidenciaId = objectId(mockMvc.perform(
+                        multipart("/ejecuciones/" + ejecucion.getId() + "/evidencias")
+                                .file(archivo("foto.jpg", jpegBytes()))
+                                .cookie(tecnico)
+                                .header("Idempotency-Key", "ev-get-403"))
+                .andExpect(status().isCreated())
+                .andReturn());
+
+        Cookie otra = login("andrea.tecnico@fieldflow.demo");
+        mockMvc.perform(get("/evidencias/" + evidenciaId).cookie(otra))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("prohibido"));
+    }
+
+    @Test
+    void descargarEvidenciaInexistente404() throws Exception {
+        Cookie admin = login("admin@fieldflow.demo");
+        mockMvc.perform(get("/evidencias/" + UUID.randomUUID()).cookie(admin))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("no_encontrado"));
+    }
+
+    @Test
+    void descargarEvidenciaSinSesion401() throws Exception {
+        mockMvc.perform(get("/evidencias/" + UUID.randomUUID()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("no_autorizado"));
     }
 
     private String objectId(MvcResult result) throws Exception {

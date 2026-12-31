@@ -1,6 +1,7 @@
 package com.fieldflow.backend.ejecucion;
 
 import com.fieldflow.backend.auth.SessionUser;
+import com.fieldflow.backend.error.IdempotenciaConflictoException;
 import com.fieldflow.backend.error.NoEncontradoException;
 import com.fieldflow.backend.error.ReglaNegocioException;
 import com.fieldflow.backend.idempotencia.Idempotencia;
@@ -52,7 +53,12 @@ public class EjecucionService {
         Optional<Idempotencia> previo =
                 idemRepo.findByIdEndpointAndIdClave(ENDPOINT_PATCH, idempotencyKey);
         if (previo.isPresent()) {
-            return JSON.readValue(previo.get().getRespuesta(), EjecucionDto.class);
+            EjecucionDto guardada = JSON.readValue(previo.get().getRespuesta(), EjecucionDto.class);
+            if (!guardada.id().equals(ejecucionId)) {
+                throw new IdempotenciaConflictoException(
+                        "Idempotency-Key reutilizada con otra ejecución");
+            }
+            return guardada;
         }
 
         Ejecucion ejecucion = ejecucionRepo.findById(ejecucionId)

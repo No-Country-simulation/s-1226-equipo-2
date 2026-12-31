@@ -1,0 +1,18 @@
+meta {
+  name: 41 Equipo historial 404
+  type: http
+  seq: 41
+}
+
+get {
+  url: {{baseUrl}}/equipos/00000000-0000-0000-0000-000000009999/historial
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("equipo inexistente -> 404", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.codigo).to.equal("no_encontrado");
+  });
+}

@@ -359,4 +359,30 @@ class EjecucionControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.notas").value("una nota"));
     }
+
+    @Test
+    void patchIdempotenciaReutilizadaOtraEjecucion409() throws Exception {
+        Cookie tecnico = login("carlos.tecnico@fieldflow.demo");
+        mockMvc.perform(patch("/ejecuciones/" + ejecucion.getId())
+                        .cookie(tecnico)
+                        .header("Idempotency-Key", "e-conflicto-ej")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"notas\":\"primera\"}"))
+                .andExpect(status().isOk());
+
+        Ejecucion segunda = new Ejecucion();
+        segunda.setOt(ot);
+        segunda.setTecnico(usuarioRepository.findById(tecnicoId).orElseThrow());
+        segunda.setNumeroEjecucion(2);
+        segunda.setIniciadaEn(Instant.now());
+        segunda = ejecucionRepo.save(segunda);
+
+        mockMvc.perform(patch("/ejecuciones/" + segunda.getId())
+                        .cookie(tecnico)
+                        .header("Idempotency-Key", "e-conflicto-ej")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"notas\":\"segunda\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("idempotencia_conflicto"));
+    }
 }
